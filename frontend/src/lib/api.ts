@@ -111,3 +111,89 @@ export async function createConsultation(
   }
   return data as ConsultationRequest;
 }
+
+export type CaseItem = {
+  id: number;
+  title: string;
+  case_number: string;
+  lawyer_name: string;
+  court: string;
+  subject: string;
+  description: string;
+  status: string;
+  status_display: string;
+  next_hearing_at: string | null;
+  is_deleted: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type CasePayload = {
+  title: string;
+  case_number?: string;
+  lawyer_name?: string;
+  court?: string;
+  subject?: string;
+  description?: string;
+  status?: string;
+};
+
+async function parseJson(res: Response): Promise<unknown> {
+  return res.json().catch(() => ({}));
+}
+
+function firstError(data: Record<string, unknown>, fallback: string): string {
+  const detail = data?.detail;
+  if (typeof detail === "string") return detail;
+  for (const key of ["title", "case_number", "status", "next_hearing_at"]) {
+    const v = data?.[key];
+    if (Array.isArray(v) && typeof v[0] === "string") return v[0];
+  }
+  return fallback;
+}
+
+export async function listCases(): Promise<CaseItem[]> {
+  const res = await fetch(`${API_BASE}/api/cases/`, { credentials: "same-origin" });
+  if (res.status === 401) throw new AuthRequiredError();
+  const data = (await parseJson(res)) as Record<string, unknown>;
+  if (!res.ok) throw new Error(String(data?.detail ?? "خطا در دریافت پرونده‌ها"));
+  return data as unknown as CaseItem[];
+}
+
+export async function createCase(payload: CasePayload): Promise<CaseItem> {
+  const res = await fetch(`${API_BASE}/api/cases/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "same-origin",
+    body: JSON.stringify(payload),
+  });
+  if (res.status === 401) throw new AuthRequiredError();
+  const data = (await parseJson(res)) as Record<string, unknown>;
+  if (!res.ok) throw new Error(firstError(data, "خطا در ساخت پرونده"));
+  return data as unknown as CaseItem;
+}
+
+export async function updateCase(id: number, payload: CasePayload): Promise<CaseItem> {
+  const res = await fetch(`${API_BASE}/api/cases/${id}/`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    credentials: "same-origin",
+    body: JSON.stringify(payload),
+  });
+  if (res.status === 401) throw new AuthRequiredError();
+  const data = (await parseJson(res)) as Record<string, unknown>;
+  if (!res.ok) throw new Error(firstError(data, "خطا در ویرایش پرونده"));
+  return data as unknown as CaseItem;
+}
+
+export async function deleteCase(id: number): Promise<void> {
+  const res = await fetch(`${API_BASE}/api/cases/${id}/`, {
+    method: "DELETE",
+    credentials: "same-origin",
+  });
+  if (res.status === 401) throw new AuthRequiredError();
+  if (!res.ok) {
+    const data = (await parseJson(res)) as Record<string, unknown>;
+    throw new Error(firstError(data, "خطا در حذف پرونده"));
+  }
+}
