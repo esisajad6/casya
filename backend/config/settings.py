@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     "core",
     "accounts",
     "consultations",
+    "cases",
 ]
 AUTH_USER_MODEL = "accounts.User"
 AUTHENTICATION_BACKENDS = ["django.contrib.auth.backends.ModelBackend"]
