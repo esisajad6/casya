@@ -1,4 +1,5 @@
 from django.urls import path
+from rest_framework_simplejwt.views import TokenRefreshView
 
 from .views import LoginView, MeView, RegisterView
 
@@ -9,4 +10,8 @@ urlpatterns = [
     path("login", LoginView.as_view(), name="login_no_slash"),
     path("me/", MeView.as_view(), name="me"),
     path("me", MeView.as_view(), name="me_no_slash"),
+]
+urlpatterns += [
+    path("refresh/", TokenRefreshView.as_view(), name="refresh"),
+    path("refresh", TokenRefreshView.as_view(), name="refresh_no_slash"),
 ]
