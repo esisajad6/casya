@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 
 const links = [
   { href: "/", label: "خانه" },
@@ -8,14 +11,17 @@ const links = [
 ];
 
 export default function Header() {
+  const [open, setOpen] = useState(false);
+
   return (
     <header className="sticky top-0 z-40">
-      {/* نوار بالا */}
       <div className="bg-brand-900 text-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2 text-xs md:px-8">
           <div className="flex items-center gap-4">
             <span dir="ltr">021 - 22 22 22 22</span>
-            <span dir="ltr">info@kasia.ir</span>
+            <span dir="ltr" className="hidden sm:inline">
+              info@kasia.ir
+            </span>
           </div>
           <Link href="/login" className="font-bold text-accent-400 hover:text-accent-500">
             ورود / ثبت‌نام
@@ -23,12 +29,12 @@ export default function Header() {
         </div>
       </div>
 
-      {/* هدر اصلی */}
       <div className="bg-white shadow-card">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 md:px-8">
           <Link href="/" className="text-2xl font-extrabold text-brand-900">
             کاسیا
           </Link>
+
           <nav
             className="hidden items-center gap-8 text-sm font-bold text-brand-900 md:flex"
             aria-label="منوی اصلی"
@@ -39,10 +45,46 @@ export default function Header() {
               </Link>
             ))}
           </nav>
-          <Link href="/consultation" className="btn-primary">
-            مشاوره حقوقی
-          </Link>
+
+          <div className="flex items-center gap-3">
+            <Link href="/consultation" className="btn-primary hidden sm:inline-flex">
+              مشاوره حقوقی
+            </Link>
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              aria-expanded={open}
+              aria-label={open ? "بستن منو" : "باز کردن منو"}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-brand-100 text-brand-900 md:hidden"
+            >
+              {open ? "✕" : "☰"}
+            </button>
+          </div>
         </div>
+
+        {open ? (
+          <nav className="border-t border-brand-100 px-4 py-4 md:hidden" aria-label="منوی موبایل">
+            <div className="flex flex-col gap-1 text-sm font-bold text-brand-900">
+              {links.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setOpen(false)}
+                  className="rounded-xl px-3 py-3 hover:bg-brand-50"
+                >
+                  {link.label}
+                </Link>
+              ))}
+              <Link
+                href="/consultation"
+                onClick={() => setOpen(false)}
+                className="btn-primary mt-2"
+              >
+                مشاوره حقوقی
+              </Link>
+            </div>
+          </nav>
+        ) : null}
       </div>
     </header>
   );
