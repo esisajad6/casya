@@ -39,3 +39,56 @@ export function login(phone: string, password: string) {
 export function register(phone: string, full_name: string, password: string) {
   return postAuth("/api/auth/register", { phone, full_name, password });
 }
+
+export type ConsultationRequest = {
+  id: number;
+  subject: string;
+  description: string;
+  status: string;
+  status_display: string;
+  created_at: string;
+  updated_at: string;
+};
+
+function getAccessToken(): string {
+  return localStorage.getItem("kasia_access") ?? "";
+}
+
+export async function listConsultations(): Promise<ConsultationRequest[]> {
+  const res = await fetch(`${API_BASE}/api/consultations`, {
+    headers: {
+      Authorization: `Bearer ${getAccessToken()}`,
+    },
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data?.detail ?? "خطا در دریافت درخواست‌های مشاوره");
+  }
+  return data as ConsultationRequest[];
+}
+
+export async function createConsultation(
+  subject: string,
+  description: string,
+): Promise<ConsultationRequest> {
+  const res = await fetch(`${API_BASE}/api/consultations`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${getAccessToken()}`,
+    },
+    body: JSON.stringify({ subject, description }),
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const detail =
+      data?.detail ??
+      data?.subject?.[0] ??
+      data?.description?.[0] ??
+      "خطا در ثبت درخواست مشاوره";
+    throw new Error(detail);
+  }
+  return data as ConsultationRequest;
+}

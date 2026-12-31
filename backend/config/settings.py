@@ -18,6 +18,7 @@ INSTALLED_APPS = [
     "rest_framework_simplejwt",
     "core",
     "accounts",
+    "consultations",
 ]
 AUTH_USER_MODEL = "accounts.User"
 AUTHENTICATION_BACKENDS = ["django.contrib.auth.backends.ModelBackend"]
