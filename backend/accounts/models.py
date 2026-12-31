@@ -15,3 +15,37 @@ class User(AbstractUser):
 
     def __str__(self):
         return self.phone
+
+
+class PasswordResetOTP(models.Model):
+    """کد یک‌بارمصرف فقط برای بازنشانی رمز عبور."""
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="password_reset_otps",
+        verbose_name="کاربر",
+    )
+    phone = models.CharField("شماره موبایل", max_length=11, db_index=True)
+    code_hash = models.CharField("هش کد", max_length=255)
+    purpose = models.CharField(
+        "هدف",
+        max_length=32,
+        default="password_reset",
+        choices=[("password_reset", "بازنشانی رمز عبور")],
+    )
+    attempts = models.PositiveSmallIntegerField("تعداد تلاش", default=0)
+    expires_at = models.DateTimeField("زمان انقضا", db_index=True)
+    consumed_at = models.DateTimeField("زمان مصرف", null=True, blank=True)
+    created_at = models.DateTimeField("زمان ایجاد", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "کد بازنشانی رمز"
+        verbose_name_plural = "کدهای بازنشانی رمز"
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["phone", "purpose", "expires_at"]),
+        ]
+
+    def __str__(self):
+        return f"{self.phone} - {self.purpose}"
