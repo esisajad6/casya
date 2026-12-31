@@ -25,3 +25,31 @@ class UserSerializer(serializers.ModelSerializer):
         model = User
         fields = ["id", "phone", "full_name", "is_staff"]
         read_only_fields = ["id", "is_staff"]
+
+
+class PasswordResetRequestSerializer(serializers.Serializer):
+    phone = serializers.CharField(max_length=11)
+
+    def validate_phone(self, value):
+        value = value.strip()
+        if not value.isdigit():
+            raise serializers.ValidationError("شماره موبایل معتبر نیست.")
+        return value
+
+
+class PasswordResetConfirmSerializer(serializers.Serializer):
+    phone = serializers.CharField(max_length=11)
+    code = serializers.CharField(max_length=6, min_length=6)
+    new_password = serializers.CharField(write_only=True, min_length=8)
+
+    def validate_phone(self, value):
+        value = value.strip()
+        if not value.isdigit():
+            raise serializers.ValidationError("شماره موبایل معتبر نیست.")
+        return value
+
+    def validate_code(self, value):
+        value = value.strip()
+        if not value.isdigit():
+            raise serializers.ValidationError("کد معتبر نیست.")
+        return value

@@ -58,6 +58,8 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "login": "5/min",
         "register": "3/min",
+        "password_reset_request": "3/min",
+        "password_reset_confirm": "5/min",
     },
 }
 CACHES = {
