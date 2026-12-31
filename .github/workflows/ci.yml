@@ -1,0 +1,73 @@
+name: CI
+
+"on": [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+
+  backend:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      SECRET_KEY: "ci-secret-${{ github.run_id }}"
+      DEBUG: "false"
+      ALLOWED_HOSTS: localhost,127.0.0.1
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: kasia_ci
+      POSTGRES_USER: kasia_ci
+      POSTGRES_PASSWORD: ci-only
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: kasia_ci
+          POSTGRES_USER: kasia_ci
+          POSTGRES_PASSWORD: ci-only
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U kasia_ci -d kasia_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: actions/setup-python@v5.6.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt -r requirements-dev.txt
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: python manage.py check
+      - run: python manage.py migrate --run-syncdb
+      - run: python manage.py test
+      - name: Check health endpoint
+        run: |
+          python manage.py shell -c '
+          from django.test import Client
+          response = Client().get("/api/health/", HTTP_HOST="localhost")
+          assert response.status_code == 200, response.status_code
+          assert response.json() == {"status": "ok"}, response.content
+          '

@@ -1,0 +1,134 @@
+x-service: &service
+  restart: unless-stopped
+  networks: [kasia_net]
+
+x-health: &health
+  interval: 5s
+  timeout: 3s
+  retries: 12
+  start_period: 10s
+
+x-minio-env: &minio-env
+  MINIO_ROOT_USER: ${MINIO_ROOT_USER:?}
+  MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?}
+
+services:
+  db:
+    <<: *service
+    container_name: ${COMPOSE_PROJECT_NAME:?}-db
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?}
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      PGPORT: ${POSTGRES_INTERNAL_PORT:?}
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${POSTGRES_PORT:?}:${POSTGRES_INTERNAL_PORT:?}"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+
+  redis:
+    <<: *service
+    container_name: ${COMPOSE_PROJECT_NAME:?}-redis
+    image: redis:7-alpine
+    command: ["redis-server", "--port", "${REDIS_INTERNAL_PORT:?}", "--appendonly", "yes"]
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${REDIS_PORT:?}:${REDIS_INTERNAL_PORT:?}"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "redis-cli -p ${REDIS_INTERNAL_PORT:?} ping | grep -qx PONG"]
+
+  minio:
+    <<: *service
+    container_name: ${COMPOSE_PROJECT_NAME:?}-minio
+    image: minio/minio:RELEASE.2025-09-07T16-13-09Z
+    environment: *minio-env
+    command: ["server", "/data", "--address", ":${MINIO_INTERNAL_PORT:?}", "--console-address", ":${MINIO_CONSOLE_INTERNAL_PORT:?}"]
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${MINIO_PORT:?}:${MINIO_INTERNAL_PORT:?}"
+      - "${BIND_IP:-127.0.0.1}:${MINIO_CONSOLE_PORT:?}:${MINIO_CONSOLE_INTERNAL_PORT:?}"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      <<: *health
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:${MINIO_INTERNAL_PORT:?}/minio/health/live"]
+
+  minio-init:
+    container_name: ${COMPOSE_PROJECT_NAME:?}-minio-init
+    image: minio/mc:RELEASE.2025-08-13T08-35-41Z
+    networks: [kasia_net]
+    restart: "no"
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      <<: *minio-env
+      MINIO_ENDPOINT: ${MINIO_ENDPOINT:?}
+      MINIO_BUCKET: ${MINIO_BUCKET:?}
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        mc alias set localdev "http://$$MINIO_ENDPOINT" "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"
+        mc mb --ignore-existing "localdev/$$MINIO_BUCKET"
+        mc anonymous set none "localdev/$$MINIO_BUCKET"
+        mc stat "localdev/$$MINIO_BUCKET"
+
+  api:
+    <<: *service
+    container_name: ${COMPOSE_PROJECT_NAME:?}-api
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    environment:
+      PORT: ${API_INTERNAL_PORT:?}
+      SECRET_KEY: ${SECRET_KEY:?}
+      DEBUG: ${DEBUG:-false}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:?}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+      TIME_ZONE: ${TIME_ZONE:-Asia/Tehran}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: ${POSTGRES_INTERNAL_PORT:?}
+      POSTGRES_DB: ${POSTGRES_DB:?}
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${API_PORT:?}:${API_INTERNAL_PORT:?}"
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:${API_INTERNAL_PORT:?}/api/health/', timeout=2)"]
+
+  web:
+    <<: *service
+    container_name: ${COMPOSE_PROJECT_NAME:?}-web
+    build: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      PORT: ${WEB_INTERNAL_PORT:?}
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${WEB_PORT:?}:${WEB_INTERNAL_PORT:?}"
+    healthcheck:
+      <<: *health
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:${WEB_INTERNAL_PORT:?}/"]
+
+networks:
+  kasia_net:
+    name: ${COMPOSE_PROJECT_NAME:?}_net
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:
