@@ -9,4 +9,5 @@ urlpatterns = [
     path("api/auth", include("accounts.urls")),
     path("api/consultations/", include("consultations.urls")),
     path("api/consultations", include("consultations.urls")),
+    path("api/cases/", include("cases.urls")),
 ]
