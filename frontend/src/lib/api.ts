@@ -84,10 +84,7 @@ export async function createConsultation(
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const detail =
-      data?.detail ??
-      data?.subject?.[0] ??
-      data?.description?.[0] ??
-      "خطا در ثبت درخواست مشاوره";
+      data?.detail ?? data?.subject?.[0] ?? data?.description?.[0] ?? "خطا در ثبت درخواست مشاوره";
     throw new Error(detail);
   }
   return data as ConsultationRequest;

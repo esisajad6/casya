@@ -4,11 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
-import {
-  createConsultation,
-  listConsultations,
-  type ConsultationRequest,
-} from "@/lib/api";
+import { createConsultation, listConsultations, type ConsultationRequest } from "@/lib/api";
 import { Card, SectionHeading, Spinner } from "@/components/ui";
 
 export default function ConsultationPage() {
@@ -28,9 +24,7 @@ export default function ConsultationPage() {
       const data = await listConsultations();
       setItems(data);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "خطا در دریافت درخواست‌ها",
-      );
+      setError(err instanceof Error ? err.message : "خطا در دریافت درخواست‌ها");
     } finally {
       setLoading(false);
     }
@@ -110,22 +104,14 @@ export default function ConsultationPage() {
           </div>
 
           {error ? (
-            <p className="rounded-card bg-red-50 px-3 py-2 text-sm text-red-700">
-              {error}
-            </p>
+            <p className="rounded-card bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
           ) : null}
 
           {success ? (
-            <p className="rounded-card bg-green-50 px-3 py-2 text-sm text-green-700">
-              {success}
-            </p>
+            <p className="rounded-card bg-green-50 px-3 py-2 text-sm text-green-700">{success}</p>
           ) : null}
 
-          <button
-            type="submit"
-            className="btn-primary w-full"
-            disabled={submitting}
-          >
+          <button type="submit" className="btn-primary w-full" disabled={submitting}>
             {submitting ? "در حال ثبت..." : "ثبت درخواست مشاوره"}
           </button>
         </form>
@@ -137,10 +123,7 @@ export default function ConsultationPage() {
         <Card>
           <p className="text-sm text-ink/70">
             هنوز درخواستی ثبت نکرده‌اید.{" "}
-            <Link
-              href="/consultation"
-              className="font-semibold text-brand-900 underline"
-            >
+            <Link href="/consultation" className="font-semibold text-brand-900 underline">
               اولین درخواست را ثبت کنید.
             </Link>
           </p>
@@ -155,9 +138,7 @@ export default function ConsultationPage() {
                   {item.status_display}
                 </span>
               </div>
-              <p className="mt-2 text-sm leading-7 text-ink/70">
-                {item.description}
-              </p>
+              <p className="mt-2 text-sm leading-7 text-ink/70">{item.description}</p>
               <p className="mt-3 text-xs text-ink/50">
                 {new Date(item.created_at).toLocaleString("fa-IR")}
               </p>
