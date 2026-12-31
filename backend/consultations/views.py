@@ -1,4 +1,5 @@
 from rest_framework import generics, permissions
+from rest_framework.exceptions import PermissionDenied
 
 from .models import ConsultationRequest
 from .serializers import ConsultationRequestSerializer
@@ -26,8 +27,12 @@ class ConsultationRequestDetailView(generics.RetrieveUpdateAPIView):
             return ConsultationRequest.objects.select_related("user").all()
         return ConsultationRequest.objects.filter(user=self.request.user)
 
-    def perform_update(self, serializer):
-        # کاربر عادی حق تغییر وضعیت ندارد؛ فقط Staff/سوپریوزر
-        if not self.request.user.is_staff:
-            serializer.validated_data.pop("status", None)
-        serializer.save()
+    def update(self, request, *args, **kwargs):
+        if not request.user.is_staff:
+            raise PermissionDenied("فقط مدیر حق ویرایش مشاوره را دارد.")
+        return super().update(request, *args, **kwargs)
+
+    def partial_update(self, request, *args, **kwargs):
+        if not request.user.is_staff:
+            raise PermissionDenied("فقط مدیر حق ویرایش مشاوره را دارد.")
+        return super().partial_update(request, *args, **kwargs)
