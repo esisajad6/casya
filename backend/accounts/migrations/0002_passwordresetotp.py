@@ -7,30 +7,79 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('accounts', '0001_initial'),
+        ("accounts", "0001_initial"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='PasswordResetOTP',
+            name="PasswordResetOTP",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('phone', models.CharField(db_index=True, max_length=11, verbose_name='شماره موبایل')),
-                ('code_hash', models.CharField(max_length=255, verbose_name='هش کد')),
-                ('purpose', models.CharField(choices=[('password_reset', 'بازنشانی رمز عبور')], default='password_reset', max_length=32, verbose_name='هدف')),
-                ('attempts', models.PositiveSmallIntegerField(default=0, verbose_name='تعداد تلاش')),
-                ('expires_at', models.DateTimeField(db_index=True, verbose_name='زمان انقضا')),
-                ('consumed_at', models.DateTimeField(blank=True, null=True, verbose_name='زمان مصرف')),
-                ('created_at', models.DateTimeField(auto_now_add=True, verbose_name='زمان ایجاد')),
-                ('user', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='password_reset_otps', to=settings.AUTH_USER_MODEL, verbose_name='کاربر')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                (
+                    "phone",
+                    models.CharField(
+                        db_index=True, max_length=11, verbose_name="شماره موبایل"
+                    ),
+                ),
+                ("code_hash", models.CharField(max_length=255, verbose_name="هش کد")),
+                (
+                    "purpose",
+                    models.CharField(
+                        choices=[("password_reset", "بازنشانی رمز عبور")],
+                        default="password_reset",
+                        max_length=32,
+                        verbose_name="هدف",
+                    ),
+                ),
+                (
+                    "attempts",
+                    models.PositiveSmallIntegerField(
+                        default=0, verbose_name="تعداد تلاش"
+                    ),
+                ),
+                (
+                    "expires_at",
+                    models.DateTimeField(db_index=True, verbose_name="زمان انقضا"),
+                ),
+                (
+                    "consumed_at",
+                    models.DateTimeField(
+                        blank=True, null=True, verbose_name="زمان مصرف"
+                    ),
+                ),
+                (
+                    "created_at",
+                    models.DateTimeField(auto_now_add=True, verbose_name="زمان ایجاد"),
+                ),
+                (
+                    "user",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="password_reset_otps",
+                        to=settings.AUTH_USER_MODEL,
+                        verbose_name="کاربر",
+                    ),
+                ),
             ],
             options={
-                'verbose_name': 'کد بازنشانی رمز',
-                'verbose_name_plural': 'کدهای بازنشانی رمز',
-                'ordering': ['-created_at'],
-                'indexes': [models.Index(fields=['phone', 'purpose', 'expires_at'], name='accounts_pa_phone_4e7aff_idx')],
+                "verbose_name": "کد بازنشانی رمز",
+                "verbose_name_plural": "کدهای بازنشانی رمز",
+                "ordering": ["-created_at"],
+                "indexes": [
+                    models.Index(
+                        fields=["phone", "purpose", "expires_at"],
+                        name="accounts_pa_phone_4e7aff_idx",
+                    )
+                ],
             },
         ),
     ]
