@@ -23,6 +23,62 @@ def token_payload(user):
     }
 
 
+def set_auth_cookies(response, user):
+    refresh = RefreshToken.for_user(user)
+    access = str(refresh.access_token)
+    response.set_cookie(
+        "kasia_access",
+        access,
+        max_age=15 * 60,
+        httponly=True,
+        samesite="Lax",
+        path="/",
+    )
+    response.set_cookie(
+        "kasia_refresh",
+        str(refresh),
+        max_age=7 * 24 * 60 * 60,
+        httponly=True,
+        samesite="Lax",
+        path="/",
+    )
+    return response
+
+
+def clear_auth_cookies(response):
+    response.delete_cookie("kasia_access", path="/")
+    response.delete_cookie("kasia_refresh", path="/")
+    return response
+
+
+class CookieTokenRefreshView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        refresh_token = request.data.get("refresh") or request.COOKIES.get(
+            "kasia_refresh", ""
+        )
+        if not refresh_token:
+            return Response(
+                {"detail": "refresh token لازم است."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            old = RefreshToken(refresh_token)
+            user_id = old["user_id"]
+            from django.contrib.auth import get_user_model
+
+            user = get_user_model().objects.get(id=user_id)
+            old.blacklist()
+        except Exception:
+            return Response(
+                {"detail": "توکن نامعتبر است."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return set_auth_cookies(Response(), user)
+
+
 class RegisterView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "register"
@@ -33,7 +89,9 @@ class RegisterView(APIView):
         serializer = RegisterSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
-        return Response(token_payload(user), status=status.HTTP_201_CREATED)
+        return set_auth_cookies(
+            Response(token_payload(user), status=status.HTTP_201_CREATED), user
+        )
 
 
 class LoginView(APIView):
@@ -53,7 +111,7 @@ class LoginView(APIView):
                 {"detail": "شماره موبایل یا رمز عبور نادرست است."},
                 status=status.HTTP_401_UNAUTHORIZED,
             )
-        return Response(token_payload(user))
+        return set_auth_cookies(Response(token_payload(user)), user)
 
 
 class MeView(APIView):
@@ -67,7 +125,9 @@ class LogoutView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        refresh = request.data.get("refresh", "")
+        refresh = request.data.get("refresh", "") or request.COOKIES.get(
+            "kasia_refresh", ""
+        )
         if not refresh:
             return Response(
                 {"detail": "refresh token لازم است."},
@@ -81,7 +141,7 @@ class LogoutView(APIView):
                 {"detail": "توکن نامعتبر است."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        return Response(status=status.HTTP_205_RESET_CONTENT)
+        return clear_auth_cookies(Response(status=status.HTTP_205_RESET_CONTENT))
 
 
 class PasswordResetRequestView(APIView):

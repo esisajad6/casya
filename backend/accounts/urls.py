@@ -1,7 +1,7 @@
 from django.urls import path
-from rest_framework_simplejwt.views import TokenRefreshView
 
 from .views import (
+    CookieTokenRefreshView,
     LoginView,
     LogoutView,
     MeView,
@@ -39,8 +39,8 @@ urlpatterns = [
     ),
 ]
 urlpatterns += [
-    path("refresh/", TokenRefreshView.as_view(), name="refresh"),
-    path("refresh", TokenRefreshView.as_view(), name="refresh_no_slash"),
+    path("refresh/", CookieTokenRefreshView.as_view(), name="refresh"),
+    path("refresh", CookieTokenRefreshView.as_view(), name="refresh_no_slash"),
 ]
 urlpatterns += [
     path("logout/", LogoutView.as_view(), name="logout"),
