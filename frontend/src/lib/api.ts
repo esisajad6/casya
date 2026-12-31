@@ -1,20 +1,28 @@
 const API_BASE = "";
 
-export type AuthResponse = {
-  access: string;
-  refresh: string;
-  user: {
-    id: number;
-    phone: string;
-    full_name: string;
-    is_staff: boolean;
-  };
+export type AuthUser = {
+  id: number;
+  phone: string;
+  full_name: string;
+  is_staff: boolean;
 };
+
+export type AuthResponse = {
+  user: AuthUser;
+};
+
+export class AuthRequiredError extends Error {
+  constructor() {
+    super("برای ادامه ابتدا وارد حساب کاربری شوید.");
+    this.name = "AuthRequiredError";
+  }
+}
 
 async function postAuth(path: string, body: unknown): Promise<AuthResponse> {
   const res = await fetch(`${API_BASE}${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    credentials: "same-origin",
     body: JSON.stringify(body),
   });
 
@@ -26,9 +34,6 @@ async function postAuth(path: string, body: unknown): Promise<AuthResponse> {
     throw new Error(detail);
   }
 
-  localStorage.setItem("kasia_access", data.access);
-  localStorage.setItem("kasia_refresh", data.refresh);
-  localStorage.setItem("kasia_user", JSON.stringify(data.user));
   return data as AuthResponse;
 }
 
@@ -38,6 +43,27 @@ export function login(phone: string, password: string) {
 
 export function register(phone: string, full_name: string, password: string) {
   return postAuth("/api/auth/register", { phone, full_name, password });
+}
+
+export async function fetchMe(): Promise<AuthUser> {
+  const res = await fetch(`${API_BASE}/api/auth/me/`, {
+    credentials: "same-origin",
+  });
+  if (res.status === 401) throw new AuthRequiredError();
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data?.detail ?? "خطا در دریافت اطلاعات کاربر");
+  }
+  return data as AuthUser;
+}
+
+export async function logout(): Promise<void> {
+  await fetch(`${API_BASE}/api/auth/logout/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "same-origin",
+    body: JSON.stringify({}),
+  }).catch(() => undefined);
 }
 
 export type ConsultationRequest = {
@@ -50,17 +76,12 @@ export type ConsultationRequest = {
   updated_at: string;
 };
 
-function getAccessToken(): string {
-  return localStorage.getItem("kasia_access") ?? "";
-}
-
 export async function listConsultations(): Promise<ConsultationRequest[]> {
   const res = await fetch(`${API_BASE}/api/consultations`, {
-    headers: {
-      Authorization: `Bearer ${getAccessToken()}`,
-    },
+    credentials: "same-origin",
   });
 
+  if (res.status === 401) throw new AuthRequiredError();
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(data?.detail ?? "خطا در دریافت درخواست‌های مشاوره");
@@ -76,11 +97,12 @@ export async function createConsultation(
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${getAccessToken()}`,
     },
+    credentials: "same-origin",
     body: JSON.stringify({ subject, description }),
   });
 
+  if (res.status === 401) throw new AuthRequiredError();
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const detail =

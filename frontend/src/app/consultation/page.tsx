@@ -4,7 +4,12 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
-import { createConsultation, listConsultations, type ConsultationRequest } from "@/lib/api";
+import {
+  AuthRequiredError,
+  createConsultation,
+  listConsultations,
+  type ConsultationRequest,
+} from "@/lib/api";
 import { Card, SectionHeading, Spinner } from "@/components/ui";
 
 export default function ConsultationPage() {
@@ -24,6 +29,10 @@ export default function ConsultationPage() {
       const data = await listConsultations();
       setItems(data);
     } catch (err) {
+      if (err instanceof AuthRequiredError) {
+        router.push("/login");
+        return;
+      }
       setError(err instanceof Error ? err.message : "خطا در دریافت درخواست‌ها");
     } finally {
       setLoading(false);
@@ -31,10 +40,6 @@ export default function ConsultationPage() {
   }
 
   useEffect(() => {
-    if (!localStorage.getItem("kasia_access")) {
-      router.push("/login");
-      return;
-    }
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
