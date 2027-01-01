@@ -235,8 +235,8 @@ class PasswordResetConfirmView(APIView):
             OutstandingToken,
         )
 
-        for outstanding in OutstandingToken.objects.filter(
-            user=otp.user
-        ).exclude(blacklistedtoken__isnull=False):
+        for outstanding in OutstandingToken.objects.filter(user=otp.user).exclude(
+            blacklistedtoken__isnull=False
+        ):
             BlacklistedToken.objects.get_or_create(token=outstanding)
         return Response({"detail": "رمز عبور با موفقیت تغییر کرد."})
