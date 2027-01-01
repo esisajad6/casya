@@ -11,7 +11,9 @@ import {
   listCases,
   listConsultations,
   type ConsultationRequest,
+  fetchMe,
   updateCase,
+  type AuthUser,
   type CaseItem,
   type CasePayload,
 } from "@/lib/api";
@@ -26,6 +28,7 @@ const STATUS_OPTIONS = [
 
 export default function MyCasesPage() {
   const router = useRouter();
+  const [me, setMe] = useState<AuthUser | null>(null);
   const [items, setItems] = useState<CaseItem[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [title, setTitle] = useState("");
@@ -61,6 +64,9 @@ export default function MyCasesPage() {
     setLoading(true);
     setError("");
     try {
+      fetchMe()
+        .then(setMe)
+        .catch(() => {});
       const cases = await listCases();
       setItems(cases);
       try {
@@ -231,6 +237,32 @@ export default function MyCasesPage() {
         title="پرونده‌های من"
         subtitle="پرونده‌های حقوقی خود را بسازید، ویرایش کنید یا حذف کنید."
       />
+
+      {me &&
+        (me.role === "admin" ||
+          me.role === "lawyer" ||
+          me.role === "content_producer" ||
+          me.can_view_all_cases ||
+          me.can_manage_consultations ||
+          me.can_manage_users) && (
+          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-card bg-brand-50 px-4 py-3">
+            <span className="rounded-full bg-brand-900 px-3 py-1 text-xs font-bold text-white">
+              {me.role === "admin"
+                ? "مدیر"
+                : me.role === "lawyer"
+                  ? "وکیل"
+                  : me.role === "content_producer"
+                    ? "تولیدکننده محتوا"
+                    : "دسترسی ویژه"}
+            </span>
+            <span className="text-sm text-brand-900">
+              همه پرونده‌های در دسترس شما نمایش داده می‌شود.
+            </span>
+            <Link href="/panel" className="btn-primary">
+              ورود به پنل مدیریت
+            </Link>
+          </div>
+        )}
 
       <h2 className="mt-10 mb-4 text-lg font-bold">پرونده‌های شما</h2>
 

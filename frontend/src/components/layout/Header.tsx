@@ -70,6 +70,19 @@ export default function Header() {
               >
                 پرونده‌های من
               </Link>
+              {(user.role === "admin" ||
+                user.role === "lawyer" ||
+                user.role === "content_producer" ||
+                user.can_view_all_cases ||
+                user.can_manage_consultations ||
+                user.can_manage_users) && (
+                <Link
+                  href="/panel"
+                  className="inline-flex items-center rounded-full bg-brand-700 px-4 py-2 text-sm font-extrabold text-white hover:bg-brand-600"
+                >
+                  پنل مدیریت
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={onLogout}
@@ -147,6 +160,20 @@ export default function Header() {
                   >
                     پرونده‌های من
                   </Link>
+                  {(user.role === "admin" ||
+                    user.role === "lawyer" ||
+                    user.role === "content_producer" ||
+                    user.can_view_all_cases ||
+                    user.can_manage_consultations ||
+                    user.can_manage_users) && (
+                    <Link
+                      href="/panel"
+                      onClick={() => setOpen(false)}
+                      className="rounded-xl px-3 py-3 hover:bg-brand-50"
+                    >
+                      پنل مدیریت
+                    </Link>
+                  )}
                   <button
                     type="button"
                     onClick={onLogout}
