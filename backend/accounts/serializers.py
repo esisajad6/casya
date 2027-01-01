@@ -23,8 +23,8 @@ class RegisterSerializer(serializers.ModelSerializer):
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ["id", "phone", "full_name", "is_staff"]
-        read_only_fields = ["id", "is_staff"]
+        fields = ["id", "phone", "full_name", "is_staff", "is_superuser", "role"]
+        read_only_fields = ["id", "is_staff", "is_superuser", "role"]
 
 
 class PasswordResetRequestSerializer(serializers.Serializer):

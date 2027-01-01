@@ -3,8 +3,19 @@ from django.db import models
 
 
 class User(AbstractUser):
+    class Role(models.TextChoices):
+        USER = "user", "کاربر عادی"
+        ADMIN = "admin", "مدیر"
+        CONTENT_PRODUCER = "content_producer", "تولیدکننده محتوا"
+
     phone = models.CharField("شماره موبایل", max_length=11, unique=True)
     full_name = models.CharField("نام و نام خانوادگی", max_length=120, blank=True)
+    role = models.CharField(
+        "نقش",
+        max_length=20,
+        choices=Role.choices,
+        default=Role.USER,
+    )
 
     USERNAME_FIELD = "phone"
     REQUIRED_FIELDS = ["username"]

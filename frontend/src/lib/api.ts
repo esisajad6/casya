@@ -1,10 +1,14 @@
 const API_BASE = "";
 
+export type UserRole = "user" | "admin" | "content_producer";
+
 export type AuthUser = {
   id: number;
   phone: string;
   full_name: string;
   is_staff: boolean;
+  is_superuser: boolean;
+  role: UserRole;
 };
 
 export type AuthResponse = {
