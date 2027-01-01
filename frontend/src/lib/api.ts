@@ -411,6 +411,7 @@ export type PostItem = {
   seo_title: string;
   seo_description: string;
   seo_keywords: string;
+  section: string;
 };
 
 export async function listPosts(): Promise<PostItem[]> {
@@ -483,6 +484,11 @@ export type PostInput = {
   seo_title: string;
   seo_description: string;
   seo_keywords: string;
+  section: string;
+  video_url: string;
+  audio_url: string;
+  file_url: string;
+  file_name: string;
 };
 
 async function postJson(path: string, method: string, body?: unknown): Promise<PostItem> {

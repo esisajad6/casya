@@ -27,7 +27,8 @@ class Post(models.Model):
     published_at = models.DateTimeField("تاریخ انتشار", null=True, blank=True)
     seo_title = models.CharField("عنوان سئو", max_length=200, blank=True)
     seo_description = models.TextField("توضیحات سئو", blank=True)
-    seo_keywords = models.CharField("کلمات کلیدی سئو", max_length=300, blank=True)    section = models.CharField(
+    seo_keywords = models.CharField("کلمات کلیدی سئو", max_length=300, blank=True)
+    section = models.CharField(
         "بخش نمایش",
         max_length=50,
         choices=[
