@@ -52,10 +52,13 @@ export default function CaseDetailPage() {
   const [consultError, setConsultError] = useState("");
   const [consultSuccess, setConsultSuccess] = useState("");
   const [consultSubmitting, setConsultSubmitting] = useState(false);
+  const [consultUrgent, setConsultUrgent] = useState(false);
+  const [consultReceipt, setConsultReceipt] = useState<File | null>(null);
   const [messages, setMessages] = useState<CaseMessageItem[]>([]);
   const [chatDraft, setChatDraft] = useState("");
   const [chatError, setChatError] = useState("");
   const [chatSubmitting, setChatSubmitting] = useState(false);
+  const [activeTab, setActiveTab] = useState<"chat" | "consultation" | "documents">("chat");
 
   async function load() {
     setLoading(true);
@@ -71,6 +74,9 @@ export default function CaseDetailPage() {
       setDocuments(docs);
       setConsultations(consults);
       setMessages(msgs);
+      try {
+        localStorage.setItem(`casya_seen_case_${caseId}`, new Date().toISOString());
+      } catch {}
     } catch (err) {
       if (err instanceof AuthRequiredError) {
         router.push("/login");
@@ -169,9 +175,17 @@ export default function CaseDetailPage() {
     setConsultSuccess("");
     setConsultSubmitting(true);
     try {
-      await createConsultation(consultSubject.trim(), consultDescription.trim(), caseId);
+      await createConsultation(
+        consultSubject.trim(),
+        consultDescription.trim(),
+        caseId,
+        consultUrgent,
+        consultReceipt,
+      );
       setConsultSubject("");
       setConsultDescription("");
+      setConsultUrgent(false);
+      setConsultReceipt(null);
       setConsultSuccess("درخواست مشاوره برای این پرونده ثبت شد.");
       setConsultations(await listConsultations(caseId));
     } catch (err) {
@@ -248,6 +262,19 @@ export default function CaseDetailPage() {
         </dl>
       </Card>
 
+      <div className="mt-6 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="بخش‌های پرونده">
+        <button type="button" role="tab" aria-selected={activeTab === "chat"}
+          className={activeTab === "chat" ? "btn-primary whitespace-nowrap" : "btn-outline whitespace-nowrap"}
+          onClick={() => setActiveTab("chat")}>گفت‌وگو با دستیار</button>
+        <button type="button" role="tab" aria-selected={activeTab === "consultation"}
+          className={activeTab === "consultation" ? "btn-primary whitespace-nowrap" : "btn-outline whitespace-nowrap"}
+          onClick={() => setActiveTab("consultation")}>مشاوره ({consultations.length})</button>
+        <button type="button" role="tab" aria-selected={activeTab === "documents"}
+          className={activeTab === "documents" ? "btn-primary whitespace-nowrap" : "btn-outline whitespace-nowrap"}
+          onClick={() => setActiveTab("documents")}>مدارک و توضیحات ({documents.length})</button>
+      </div>
+
+      {activeTab === "chat" && (<>
       <Card className="mt-6">
         <h2 className="text-lg font-bold">گفت‌وگو با دستیار پرونده</h2>
         <p className="mt-1 text-sm text-ink/60">
@@ -292,8 +319,10 @@ export default function CaseDetailPage() {
           </button>
         </form>
       </Card>
+      </>)}
 
-      <h2 className="mt-10 mb-4 text-lg font-bold">درخواست مشاوره برای این پرونده</h2>
+      {activeTab === "consultation" && (<>
+      <h2 className="mt-6 mb-4 text-lg font-bold">درخواست مشاوره برای این پرونده</h2>
 
       <Card>
         <form onSubmit={onConsultSubmit} className="space-y-4">
@@ -324,6 +353,32 @@ export default function CaseDetailPage() {
               required
             />
           </div>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={consultUrgent}
+              onChange={(e) => setConsultUrgent(e.target.checked)}
+            />
+            عجله دارم — مشاوره فوری با پرداخت
+          </label>
+          {consultUrgent ? (
+            <div>
+              <label htmlFor="consult-receipt" className="mb-1 block text-sm">
+                عکس فیش واریزی (الزامی)
+              </label>
+              <input
+                id="consult-receipt"
+                type="file"
+                accept="image/*,.pdf"
+                className="input-base w-full"
+                onChange={(e) => setConsultReceipt(e.target.files?.[0] ?? null)}
+                required={consultUrgent}
+              />
+              <p className="mt-1 text-xs text-ink/60">
+                پس از ثبت، فیش توسط مدیر بررسی و وکیل در نوبت شما تخصیص داده می‌شود.
+              </p>
+            </div>
+          ) : null}
           {consultError ? (
             <p className="rounded-card bg-red-50 px-3 py-2 text-sm text-red-700">{consultError}</p>
           ) : null}
@@ -354,6 +409,19 @@ export default function CaseDetailPage() {
                 </span>
               </div>
               <p className="mt-2 text-sm leading-7 text-ink/70">{item.description}</p>
+              <div className="mt-2 flex flex-wrap gap-2 text-xs">
+                {item.is_urgent ? (
+                  <span className="rounded-full bg-red-50 px-2 py-1 text-red-700">عجله‌دار</span>
+                ) : null}
+                <span className="rounded-full bg-gray-50 px-2 py-1 text-ink/70">
+                  فیش: {item.receipt_status_display}
+                </span>
+                {item.receipt ? (
+                  <a href={item.receipt} target="_blank" rel="noreferrer" className="text-brand-700 underline">
+                    مشاهده فیش
+                  </a>
+                ) : null}
+              </div>
               <p className="mt-3 text-xs text-ink/50">
                 {new Date(item.created_at).toLocaleString("fa-IR")}
               </p>
@@ -361,8 +429,10 @@ export default function CaseDetailPage() {
           ))
         )}
       </div>
+      </>)}
 
-      <h2 className="mt-10 mb-4 text-lg font-bold">مدارک و توضیحات پرونده</h2>
+      {activeTab === "documents" && (<>
+      <h2 className="mt-6 mb-4 text-lg font-bold">مدارک و توضیحات پرونده</h2>
 
       <Card>
         <form onSubmit={onSubmit} className="space-y-4">
@@ -494,6 +564,7 @@ export default function CaseDetailPage() {
           ))
         )}
       </div>
+      </>)}
     </section>
   );
 }

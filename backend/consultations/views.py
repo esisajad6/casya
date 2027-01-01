@@ -5,17 +5,44 @@ from .models import ConsultationRequest
 from .serializers import ConsultationRequestSerializer
 
 
+def is_privileged(user):
+    return bool(user and user.is_authenticated and (
+        user.is_staff or user.is_superuser
+        or getattr(user, "role", "") == "admin"
+        or getattr(user, "can_manage_consultations", False)
+        or getattr(user, "can_view_all_cases", False)
+        or getattr(user, "can_manage_users", False)
+    ))
+
+
+def is_admin_user(user):
+    return bool(
+        user
+        and user.is_authenticated
+        and (
+            user.is_staff
+            or user.is_superuser
+            or getattr(user, "role", "") in ("admin", "lawyer")
+            or getattr(user, "can_manage_consultations", False)
+            or getattr(user, "can_view_all_cases", False)
+            or getattr(user, "can_manage_users", False)
+        )
+    )
+
+
 class ConsultationRequestListCreateView(generics.ListCreateAPIView):
     serializer_class = ConsultationRequestSerializer
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        if self.request.user.is_staff:
-            qs = ConsultationRequest.objects.select_related("user", "case").all()
+        qs0 = ConsultationRequest.objects.select_related("user", "case", "assigned_lawyer")
+        if is_privileged(self.request.user):
+            qs = qs0.all()
+        elif getattr(self.request.user, "role", "") == "lawyer":
+            from django.db.models import Q as _Q
+            qs = qs0.filter(_Q(user=self.request.user) | _Q(assigned_lawyer=self.request.user))
         else:
-            qs = ConsultationRequest.objects.filter(
-                user=self.request.user
-            ).select_related("user", "case")
+            qs = qs0.filter(user=self.request.user)
 
         case_id = self.request.query_params.get("case")
         if case_id:
@@ -31,18 +58,28 @@ class ConsultationRequestDetailView(generics.RetrieveUpdateAPIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        if self.request.user.is_staff:
-            return ConsultationRequest.objects.select_related("user", "case").all()
-        return ConsultationRequest.objects.select_related("user", "case").filter(
-            user=self.request.user
-        )
+        qs0 = ConsultationRequest.objects.select_related("user", "case", "assigned_lawyer")
+        if is_privileged(self.request.user):
+            return qs0.all()
+        if getattr(self.request.user, "role", "") == "lawyer":
+            from django.db.models import Q as _Q
+            return qs0.filter(_Q(user=self.request.user) | _Q(assigned_lawyer=self.request.user))
+        return qs0.filter(user=self.request.user)
+
+    def _can_edit(self, request):
+        if is_privileged(request.user):
+            return True
+        if getattr(request.user, "role", "") == "lawyer":
+            obj = self.get_object()
+            return getattr(obj, "assigned_lawyer_id", None) == request.user.id
+        return False
 
     def update(self, request, *args, **kwargs):
-        if not request.user.is_staff:
-            raise PermissionDenied("فقط مدیر حق ویرایش مشاوره را دارد.")
+        if not self._can_edit(request):
+            raise PermissionDenied("فقط مدیر یا وکیل تخصیص‌یافته حق ویرایش مشاوره را دارد.")
         return super().update(request, *args, **kwargs)
 
     def partial_update(self, request, *args, **kwargs):
-        if not request.user.is_staff:
-            raise PermissionDenied("فقط مدیر حق ویرایش مشاوره را دارد.")
+        if not self._can_edit(request):
+            raise PermissionDenied("فقط مدیر یا وکیل تخصیص‌یافته حق ویرایش مشاوره را دارد.")
         return super().partial_update(request, *args, **kwargs)

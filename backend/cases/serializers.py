@@ -4,6 +4,21 @@ from .models import Case, CaseDocument, CaseMessage
 
 
 class CaseSerializer(serializers.ModelSerializer):
+    assigned_lawyer_name = serializers.SerializerMethodField()
+    assigned_lawyer_phone = serializers.SerializerMethodField()
+    owner_phone = serializers.SerializerMethodField()
+
+    def get_assigned_lawyer_name(self, obj):
+        u = getattr(obj, "assigned_lawyer", None)
+        return (getattr(u, "full_name", "") or getattr(u, "phone", "") or "") if u else ""
+
+    def get_assigned_lawyer_phone(self, obj):
+        u = getattr(obj, "assigned_lawyer", None)
+        return getattr(u, "phone", "") if u else ""
+
+    def get_owner_phone(self, obj):
+        return getattr(obj.user, "phone", "") if getattr(obj, "user", None) else ""
+
     status_display = serializers.CharField(source="get_status_display", read_only=True)
     is_deleted = serializers.BooleanField(read_only=True)
     documents_count = serializers.SerializerMethodField()
@@ -14,7 +29,7 @@ class CaseSerializer(serializers.ModelSerializer):
             "id",
             "title",
             "case_number",
-            "lawyer_name",
+            "lawyer_name", "assigned_lawyer", "assigned_lawyer_name", "assigned_lawyer_phone", "owner_phone",
             "court",
             "subject",
             "description",
@@ -27,12 +42,20 @@ class CaseSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
         read_only_fields = [
-            "id",
+            "id", "assigned_lawyer_name", "assigned_lawyer_phone", "owner_phone",
             "documents_count",
             "is_deleted",
             "created_at",
             "updated_at",
         ]
+
+    def get_read_only_fields(self, request=None):
+        fields = list(super().get_read_only_fields())
+        user = getattr(request, "user", None) if request else None
+        privileged = bool(user and user.is_authenticated and (user.is_staff or user.is_superuser or getattr(user, "can_view_all_cases", False) or getattr(user, "can_manage_users", False) or getattr(user, "role", "") == "admin"))
+        if not privileged:
+            fields.append("assigned_lawyer")
+        return fields
 
     def get_documents_count(self, obj):
         return obj.documents.filter(deleted_at__isnull=True).count()

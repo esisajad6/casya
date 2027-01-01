@@ -9,6 +9,8 @@ import {
   createCase,
   deleteCase,
   listCases,
+  listConsultations,
+  type ConsultationRequest,
   updateCase,
   type CaseItem,
   type CasePayload,
@@ -40,6 +42,7 @@ export default function MyCasesPage() {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("newest");
   const [view, setView] = useState<"grid" | "list">("grid");
+  const [unseenByCase, setUnseenByCase] = useState<Record<number, { count: number; latest: string }>>({});
 
   function resetForm() {
     setEditingId(null);
@@ -56,7 +59,39 @@ export default function MyCasesPage() {
     setLoading(true);
     setError("");
     try {
-      setItems(await listCases());
+      const cases = await listCases();
+      setItems(cases);
+      try {
+        const consults: ConsultationRequest[] = await listConsultations().catch(() => []);
+        const result: Record<number, { count: number; latest: string }> = {};
+        const byCase = new Map<number, ConsultationRequest[]>();
+        for (const c of consults) {
+          if (!c.case) continue;
+          const arr = byCase.get(c.case) ?? [];
+          arr.push(c);
+          byCase.set(c.case, arr);
+        }
+        for (const [caseKey, arr] of byCase) {
+          const seenRaw = localStorage.getItem(`casya_seen_case_${caseKey}`);
+          const seenAt = seenRaw ? new Date(seenRaw).getTime() : 0;
+          const unseen = arr.filter((c) => {
+            const updated = new Date(c.updated_at).getTime();
+            const created = new Date(c.created_at).getTime();
+            const adminTouched =
+              updated > created + 1000 ||
+              Boolean(c.admin_note?.trim()) ||
+              c.status !== "pending" ||
+              c.receipt_status === "approved" ||
+              c.receipt_status === "rejected";
+            return adminTouched && updated > seenAt;
+          });
+          if (unseen.length) {
+            unseen.sort((a, b) => +new Date(b.updated_at) - +new Date(a.updated_at));
+            result[caseKey] = { count: unseen.length, latest: unseen[0].updated_at };
+          }
+        }
+        setUnseenByCase(result);
+      } catch {}
     } catch (err) {
       if (err instanceof AuthRequiredError) {
         router.push("/login");
@@ -239,9 +274,21 @@ export default function MyCasesPage() {
           {filtered.map((item) => (
             <Card key={item.id}>
               <Link href={`/my-cases/${item.id}`} className="block hover:text-brand-900">
-                <div className="text-5xl" aria-hidden="true">
-                  📁
+                <div className="flex items-center justify-between">
+                  <div className="text-5xl" aria-hidden="true">
+                    📁
+                  </div>
+                  {unseenByCase[item.id] ? (
+                    <span className="rounded-full bg-red-600 px-2 py-1 text-[11px] font-bold text-white shadow-sm">
+                      ● پیام جدید ({unseenByCase[item.id].count})
+                    </span>
+                  ) : null}
                 </div>
+                {unseenByCase[item.id] ? (
+                  <p className="mt-2 rounded-card bg-red-50 px-2 py-1 text-xs font-medium text-red-700">
+                    پاسخ یا پیام جدیدی در بخش مشاوره این پرونده دارید — برای مشاهده باز کنید.
+                  </p>
+                ) : null}
                 <div className="mt-3 flex items-start justify-between gap-2">
                   <span className="font-semibold">{item.title}</span>
                   <span className="rounded-full bg-brand-50 px-2 py-1 text-xs text-brand-900">

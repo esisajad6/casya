@@ -23,6 +23,13 @@ class Case(models.Model):
         db_index=True,
     )
     lawyer_name = models.CharField("نام وکیل", max_length=150, blank=True)
+    assigned_lawyer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True, blank=True,
+        related_name="assigned_cases",
+        verbose_name="وکیل تخصیص‌یافته",
+    )
     court = models.CharField("مرجع رسیدگی", max_length=200, blank=True)
     subject = models.CharField("موضوع پرونده", max_length=200, blank=True)
     description = models.TextField("توضیحات", blank=True)

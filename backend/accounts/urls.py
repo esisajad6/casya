@@ -1,6 +1,8 @@
 from django.urls import path
 
 from .views import (
+    AdminUserDetailView,
+    AdminUserListView,
     CookieTokenRefreshView,
     LoginView,
     LogoutView,
@@ -45,4 +47,11 @@ urlpatterns += [
 urlpatterns += [
     path("logout/", LogoutView.as_view(), name="logout"),
     path("logout", LogoutView.as_view(), name="logout_no_slash"),
+]
+
+urlpatterns += [
+    path("admin-users/", AdminUserListView.as_view(), name="admin-users"),
+    path("admin-users", AdminUserListView.as_view(), name="admin-users-no-slash"),
+    path("admin-users/<int:pk>/", AdminUserDetailView.as_view(), name="admin-user-detail"),
+    path("admin-users/<int:pk>", AdminUserDetailView.as_view(), name="admin-user-detail-no-slash"),
 ]

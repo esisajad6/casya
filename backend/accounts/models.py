@@ -7,6 +7,7 @@ class User(AbstractUser):
         USER = "user", "کاربر عادی"
         ADMIN = "admin", "مدیر"
         CONTENT_PRODUCER = "content_producer", "تولیدکننده محتوا"
+        LAWYER = "lawyer", "وکیل"
 
     phone = models.CharField("شماره موبایل", max_length=11, unique=True)
     full_name = models.CharField("نام و نام خانوادگی", max_length=120, blank=True)
@@ -16,6 +17,11 @@ class User(AbstractUser):
         choices=Role.choices,
         default=Role.USER,
     )
+
+    can_view_all_cases = models.BooleanField("مشاهده همه پرونده‌ها", default=False)
+    can_manage_consultations = models.BooleanField("مدیریت مشاوره‌ها", default=False)
+    can_manage_users = models.BooleanField("مدیریت کاربران", default=False)
+    can_publish_content = models.BooleanField("انتشار محتوا", default=False)
 
     USERNAME_FIELD = "phone"
     REQUIRED_FIELDS = ["username"]

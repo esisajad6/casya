@@ -11,6 +11,7 @@ const ROLE_LABELS: Record<AuthUser["role"], string> = {
   user: "کاربر عادی",
   admin: "مدیر",
   content_producer: "تولیدکننده محتوا",
+  lawyer: "وکیل",
 };
 
 function hasAdminAccess(user: AuthUser) {
@@ -105,6 +106,16 @@ export default function PanelPage() {
               <Link href="/my-cases" className="btn-primary">
                 پرونده‌های من
               </Link>
+              {user.phone === "09189838939" || user.is_superuser ? (
+                <Link href="/panel/users" className="btn-primary">
+                  مدیریت کاربران
+                </Link>
+              ) : null}
+              {hasAdminAccess(user) ? (
+                <Link href="/panel/consultations" className="btn-primary">
+                  مدیریت مشاوره‌ها
+                </Link>
+              ) : null}
               <button type="button" onClick={onLogout} className="btn-primary">
                 خروج از حساب
               </button>

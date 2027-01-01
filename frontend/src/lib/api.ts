@@ -1,6 +1,6 @@
 const API_BASE = "";
 
-export type UserRole = "user" | "admin" | "content_producer";
+export type UserRole = "user" | "admin" | "content_producer" | "lawyer";
 
 export type AuthUser = {
   id: number;
@@ -9,6 +9,13 @@ export type AuthUser = {
   is_staff: boolean;
   is_superuser: boolean;
   role: UserRole;
+  is_active?: boolean;
+  can_view_all_cases?: boolean;
+  can_manage_consultations?: boolean;
+  can_manage_users?: boolean;
+  can_publish_content?: boolean;
+  date_joined?: string;
+  last_login?: string | null;
 };
 
 export type AuthResponse = {
@@ -80,6 +87,12 @@ export type ConsultationRequest = {
   status_display: string;
   created_at: string;
   updated_at: string;
+  is_urgent: boolean;
+  receipt: string | null;
+  receipt_status: string;
+  receipt_status_display: string;
+  admin_note: string;
+  assigned_lawyer: number | null;
 };
 
 export async function listConsultations(caseId?: number): Promise<ConsultationRequest[]> {
@@ -96,18 +109,41 @@ export async function listConsultations(caseId?: number): Promise<ConsultationRe
   return data as ConsultationRequest[];
 }
 
+export async function updateConsultation(
+  id: number,
+  payload: Partial<ConsultationRequest>,
+): Promise<ConsultationRequest> {
+  const res = await fetch(`${API_BASE}/api/consultations/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    credentials: "same-origin",
+    body: JSON.stringify(payload),
+  });
+  if (res.status === 401) throw new AuthRequiredError();
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data?.detail ?? "خطا در به‌روزرسانی مشاوره");
+  }
+  return data as ConsultationRequest;
+}
+
 export async function createConsultation(
   subject: string,
   description: string,
   caseId: number,
+  isUrgent: boolean = false,
+  receiptFile?: File | null,
 ): Promise<ConsultationRequest> {
+  const form = new FormData();
+  form.append("subject", subject);
+  form.append("description", description);
+  form.append("case", String(caseId));
+  form.append("is_urgent", isUrgent ? "true" : "false");
+  if (receiptFile) form.append("receipt", receiptFile);
   const res = await fetch(`${API_BASE}/api/consultations`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
     credentials: "same-origin",
-    body: JSON.stringify({ subject, description, case: caseId }),
+    body: form,
   });
 
   if (res.status === 401) throw new AuthRequiredError();
@@ -118,6 +154,8 @@ export async function createConsultation(
       data?.subject?.[0] ??
       data?.description?.[0] ??
       data?.case?.[0] ??
+      data?.non_field_errors?.[0] ??
+      data?.receipt?.[0] ??
       "خطا در ثبت درخواست مشاوره";
     throw new Error(detail);
   }
@@ -129,6 +167,10 @@ export type CaseItem = {
   title: string;
   case_number: string;
   lawyer_name: string;
+  assigned_lawyer?: number | null;
+  assigned_lawyer_name?: string;
+  assigned_lawyer_phone?: string;
+  owner_phone?: string;
   court: string;
   subject: string;
   description: string;
@@ -421,4 +463,29 @@ export async function sendCaseMessage(caseId: number, content: string): Promise<
     throw new Error(detail);
   }
   return data as unknown as CaseMessagePair;
+}
+
+export async function listAdminUsers(params?: { q?: string; role?: string }): Promise<AuthUser[]> {
+  const qs = new URLSearchParams();
+  if (params?.q) qs.set("q", params.q);
+  if (params?.role) qs.set("role", params.role);
+  const suffix = qs.toString() ? `?${qs}` : "";
+  const res = await fetch(`${API_BASE}/api/auth/admin-users/${suffix}`, { credentials: "same-origin" });
+  if (res.status === 401) throw new AuthRequiredError();
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.detail ?? "دسترسی ندارید؛ فقط ادمین اصلی به لیست کاربران دسترسی دارد.");
+  return data as AuthUser[];
+}
+
+export async function updateAdminUser(id: number, payload: Partial<AuthUser>): Promise<AuthUser> {
+  const res = await fetch(`${API_BASE}/api/auth/admin-users/${id}/`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    credentials: "same-origin",
+    body: JSON.stringify(payload),
+  });
+  if (res.status === 401) throw new AuthRequiredError();
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.detail ?? "خطا در به‌روزرسانی کاربر");
+  return data as AuthUser;
 }

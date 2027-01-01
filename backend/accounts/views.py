@@ -12,6 +12,7 @@ from .serializers import (
     RegisterSerializer,
     UserSerializer,
 )
+from .permissions import IsMainAdmin
 from .tasks import send_password_reset_code_task
 
 
@@ -240,3 +241,51 @@ class PasswordResetConfirmView(APIView):
         ):
             BlacklistedToken.objects.get_or_create(token=outstanding)
         return Response({"detail": "رمز عبور با موفقیت تغییر کرد."})
+
+
+from django.contrib.auth import get_user_model as _gum
+
+from rest_framework import generics as _generics
+
+
+class AdminUserListView(_generics.ListAPIView):
+    permission_classes = [IsMainAdmin]
+    serializer_class = UserSerializer
+
+    def get_queryset(self):
+        qs = _gum().objects.all().order_by("-date_joined")
+        q = (self.request.query_params.get("q") or "").strip()
+        role = (self.request.query_params.get("role") or "").strip()
+        if q:
+            qs = qs.filter(phone__icontains=q) | qs.filter(full_name__icontains=q)
+        if role:
+            qs = qs.filter(role=role)
+        return qs
+
+
+class AdminUserDetailView(_generics.RetrieveUpdateAPIView):
+    permission_classes = [IsMainAdmin]
+    serializer_class = UserSerializer
+    queryset = _gum().objects.all().order_by("id")
+
+    def perform_update(self, serializer):
+        user = serializer.instance
+        is_self_main = getattr(user, "phone", "") == "09189838939" or user.is_superuser
+        data = serializer.validated_data
+        # جلوگیری از قفل شدن ادمین اصلی
+        if is_self_main and getattr(user, "phone", "") == "09189838939":
+            data.pop("role", None)
+            data.pop("is_active", None)
+        serializer.save()
+        # همگام‌سازی is_staff با نقش/دسترسی‌ها
+        u = serializer.instance
+        role = u.role
+        u.is_staff = bool(
+            role in ("admin", "lawyer", "content_producer")
+            or u.can_view_all_cases
+            or u.can_manage_consultations
+            or u.can_manage_users
+            or u.can_publish_content
+            or u.is_superuser
+        )
+        u.save(update_fields=["is_staff"])
