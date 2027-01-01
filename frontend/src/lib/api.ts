@@ -135,6 +135,7 @@ export type CaseItem = {
   status: string;
   status_display: string;
   next_hearing_at: string | null;
+  documents_count?: number;
   is_deleted: boolean;
   created_at: string;
   updated_at: string;
