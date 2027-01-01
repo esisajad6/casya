@@ -15,6 +15,14 @@ class ConsultationRequest(models.Model):
         related_name="consultation_requests",
         verbose_name="کاربر",
     )
+    case = models.ForeignKey(
+        "cases.Case",
+        on_delete=models.CASCADE,
+        related_name="consultation_requests",
+        verbose_name="پرونده",
+        null=True,
+        blank=True,
+    )
     subject = models.CharField("موضوع", max_length=200)
     description = models.TextField("شرح مسئله")
     status = models.CharField(
@@ -32,4 +40,4 @@ class ConsultationRequest(models.Model):
         ordering = ["-created_at"]
 
     def __str__(self):
-        return f"{self.subject} - {self.user.phone}"
+        return f"{self.subject} - {self.user.phone} - {self.case_id}"

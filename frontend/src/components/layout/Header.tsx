@@ -160,11 +160,7 @@ export default function Header() {
                   </button>
                 </>
               ) : authChecked ? (
-                <Link
-                  href="/login"
-                  onClick={() => setOpen(false)}
-                  className="btn-primary mt-2"
-                >
+                <Link href="/login" onClick={() => setOpen(false)} className="btn-primary mt-2">
                   ورود / ثبت‌نام
                 </Link>
               ) : null}
