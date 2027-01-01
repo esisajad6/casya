@@ -27,6 +27,11 @@ const emptyForm: PostInput = {
   seo_title: "",
   seo_description: "",
   seo_keywords: "",
+  section: "magazine",
+  video_url: "",
+  audio_url: "",
+  file_url: "",
+  file_name: "",
 };
 
 function hasAccess(u: AuthUser) {
@@ -104,6 +109,11 @@ export default function PanelPostsPage() {
       seo_title: p.seo_title,
       seo_description: p.seo_description,
       seo_keywords: p.seo_keywords,
+      section: p.section ?? "magazine",
+      video_url: p.video_url ?? "",
+      audio_url: p.audio_url ?? "",
+      file_url: p.file_url ?? "",
+      file_name: p.file_name ?? "",
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -130,6 +140,44 @@ export default function PanelPostsPage() {
   return (
     <section className="mx-auto max-w-5xl px-4 py-12 md:px-8">
       <SectionHeading title="پنل تولید محتوا" subtitle="ایجاد، ویرایش، پیش‌نمایش و حذف پست‌ها" />
+      <select
+        className={inputCls}
+        value={form.section}
+        onChange={(e) => set("section", e.target.value)}
+        aria-label="بخش نمایش"
+      >
+        <option value="magazine">مجله حقوقی</option>
+        <option value="home_featured">ویژه صفحه اصلی</option>
+        <option value="services">خدمات</option>
+        <option value="guide">راهنما</option>
+      </select>
+      <input
+        className={inputCls}
+        placeholder="آدرس فیلم"
+        dir="ltr"
+        value={form.video_url}
+        onChange={(e) => set("video_url", e.target.value)}
+      />
+      <input
+        className={inputCls}
+        placeholder="آدرس صوت"
+        dir="ltr"
+        value={form.audio_url}
+        onChange={(e) => set("audio_url", e.target.value)}
+      />
+      <input
+        className={inputCls}
+        placeholder="آدرس فایل دانلود"
+        dir="ltr"
+        value={form.file_url}
+        onChange={(e) => set("file_url", e.target.value)}
+      />
+      <input
+        className={inputCls}
+        placeholder="نام فایل دانلود"
+        value={form.file_name}
+        onChange={(e) => set("file_name", e.target.value)}
+      />
       {loading ? <p className="mt-8 text-sm text-ink/70">در حال دریافت...</p> : null}
       {error ? (
         <p className="mt-4 rounded-card bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>

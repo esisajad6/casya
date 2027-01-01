@@ -46,8 +46,18 @@ class SitePageSerializer(serializers.ModelSerializer):
     class Meta:
         model = SitePage
         fields = [
-            "id", "key", "title", "subtitle", "body", "image_url", "video_url",
-            "audio_url", "file_url", "file_name", "seo_title", "seo_description",
+            "id",
+            "key",
+            "title",
+            "subtitle",
+            "body",
+            "image_url",
+            "video_url",
+            "audio_url",
+            "file_url",
+            "file_name",
+            "seo_title",
+            "seo_description",
             "updated_at",
         ]
         read_only_fields = ["id", "key", "updated_at"]

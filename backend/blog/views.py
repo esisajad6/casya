@@ -4,7 +4,7 @@ from rest_framework.permissions import SAFE_METHODS, AllowAny
 
 from accounts.permissions import IsAdminOrContentProducer
 
-from .models import Post
+from .models import Post, SitePage
 from .serializers import PostSerializer, SitePageSerializer
 
 
