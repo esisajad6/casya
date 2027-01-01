@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import {
@@ -246,7 +247,7 @@ export default function MyCasesPage() {
           {items.map((item) => (
             <Card key={item.id}>
               <div className="flex items-center justify-between gap-3">
-                <h3 className="font-semibold">{item.title}</h3>
+                <Link href={`/my-cases/${item.id}`} className="font-semibold hover:text-brand-900">{item.title}</Link>
                 <span className="rounded-full bg-brand-50 px-3 py-1 text-xs text-brand-900">
                   {item.status_display}
                 </span>
@@ -265,6 +266,7 @@ export default function MyCasesPage() {
               </p>
 
               <div className="mt-4 flex gap-3">
+                <Link href={`/my-cases/${item.id}`} className="btn-primary">ورود به پرونده</Link>
                 <button type="button" className="btn-primary" onClick={() => onEdit(item)}>
                   ویرایش
                 </button>

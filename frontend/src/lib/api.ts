@@ -202,6 +202,123 @@ export async function deleteCase(id: number): Promise<void> {
   }
 }
 
+
+export async function getCase(id: number): Promise<CaseItem> {
+  const res = await fetch(`${API_BASE}/api/cases/${id}/`, {
+    credentials: "same-origin",
+  });
+  if (res.status === 401) throw new AuthRequiredError();
+  const data = (await parseJson(res)) as Record<string, unknown>;
+  if (!res.ok) throw new Error(String(data?.detail ?? "خطا در دریافت پرونده"));
+  return data as unknown as CaseItem;
+}
+
+export type CaseDocumentItem = {
+  id: number;
+  case: number;
+  title: string;
+  kind: string;
+  kind_display: string;
+  text: string;
+  file: string | null;
+  file_url: string | null;
+  original_name: string;
+  content_type: string;
+  size_bytes: number;
+  created_at: string;
+  updated_at: string;
+};
+
+function documentError(data: Record<string, unknown>, fallback: string): string {
+  const detail = data?.detail;
+  if (typeof detail === "string") return detail;
+  for (const key of ["title", "text", "file", "kind"]) {
+    const v = data?.[key];
+    if (Array.isArray(v) && typeof v[0] === "string") return v[0];
+    if (typeof v === "string") return v;
+  }
+  return fallback;
+}
+
+function inferDocumentKind(file: File): string {
+  if (file.type.startsWith("image/")) return "image";
+  if (file.type.startsWith("audio/")) return "audio";
+  if (file.type.startsWith("video/")) return "video";
+  return "file";
+}
+
+export async function listCaseDocuments(
+  caseId: number,
+): Promise<CaseDocumentItem[]> {
+  const res = await fetch(`${API_BASE}/api/cases/${caseId}/documents/`, {
+    credentials: "same-origin",
+  });
+  if (res.status === 401) throw new AuthRequiredError();
+  const data = (await parseJson(res)) as Record<string, unknown>;
+  if (!res.ok) throw new Error(String(data?.detail ?? "خطا در دریافت مدارک"));
+  return data as unknown as CaseDocumentItem[];
+}
+
+export async function createCaseDocument(
+  caseId: number,
+  payload: { title?: string; text?: string; file?: File | null },
+): Promise<CaseDocumentItem> {
+  const form = new FormData();
+  form.append("title", payload.title?.trim() ?? "");
+  form.append("text", payload.text?.trim() ?? "");
+  form.append("kind", payload.file ? inferDocumentKind(payload.file) : "text");
+  if (payload.file) form.append("file", payload.file);
+
+  const res = await fetch(`${API_BASE}/api/cases/${caseId}/documents/`, {
+    method: "POST",
+    credentials: "same-origin",
+    body: form,
+  });
+  if (res.status === 401) throw new AuthRequiredError();
+  const data = (await parseJson(res)) as Record<string, unknown>;
+  if (!res.ok) throw new Error(documentError(data, "خطا در ثبت مدرک"));
+  return data as unknown as CaseDocumentItem;
+}
+
+export async function updateCaseDocument(
+  caseId: number,
+  id: number,
+  payload: { title?: string; text?: string; file?: File | null },
+): Promise<CaseDocumentItem> {
+  const form = new FormData();
+  form.append("title", payload.title?.trim() ?? "");
+  form.append("text", payload.text?.trim() ?? "");
+  if (payload.file) {
+    form.append("kind", inferDocumentKind(payload.file));
+    form.append("file", payload.file);
+  }
+
+  const res = await fetch(`${API_BASE}/api/cases/${caseId}/documents/${id}/`, {
+    method: "PATCH",
+    credentials: "same-origin",
+    body: form,
+  });
+  if (res.status === 401) throw new AuthRequiredError();
+  const data = (await parseJson(res)) as Record<string, unknown>;
+  if (!res.ok) throw new Error(documentError(data, "خطا در ویرایش مدرک"));
+  return data as unknown as CaseDocumentItem;
+}
+
+export async function deleteCaseDocument(
+  caseId: number,
+  id: number,
+): Promise<void> {
+  const res = await fetch(`${API_BASE}/api/cases/${caseId}/documents/${id}/`, {
+    method: "DELETE",
+    credentials: "same-origin",
+  });
+  if (res.status === 401) throw new AuthRequiredError();
+  if (!res.ok) {
+    const data = (await parseJson(res)) as Record<string, unknown>;
+    throw new Error(documentError(data, "خطا در حذف مدرک"));
+  }
+}
+
 type DetailResponse = { detail: string };
 
 async function postDetail(path: string, body: unknown): Promise<DetailResponse> {
