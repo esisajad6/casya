@@ -419,6 +419,49 @@ export async function listPosts(): Promise<PostItem[]> {
   return (await res.json()) as PostItem[];
 }
 
+export type PostInput = {
+  title: string;
+  slug: string;
+  summary: string;
+  content: string;
+  image_url: string;
+  status: "draft" | "published";
+  seo_title: string;
+  seo_description: string;
+  seo_keywords: string;
+};
+
+async function postJson(path: string, method: string, body?: unknown): Promise<PostItem> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    credentials: "same-origin",
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (res.status === 401) throw new AuthRequiredError();
+  const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  if (!res.ok) {
+    const detail = data?.detail ?? Object.values(data)[0] ?? "خطا در ذخیره پست";
+    throw new Error(Array.isArray(detail) ? String(detail[0]) : String(detail));
+  }
+  return data as unknown as PostItem;
+}
+
+export function createPost(input: PostInput): Promise<PostItem> {
+  return postJson("/api/blog/", "POST", input);
+}
+export function updatePost(slug: string, input: PostInput): Promise<PostItem> {
+  return postJson(`/api/blog/${slug}/`, "PATCH", input);
+}
+export async function deletePost(slug: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/api/blog/${slug}/`, {
+    method: "DELETE",
+    credentials: "same-origin",
+  });
+  if (res.status === 401) throw new AuthRequiredError();
+  if (!res.ok && res.status !== 204) throw new Error("خطا در حذف پست");
+}
+
 export async function getPostBySlug(slug: string): Promise<PostItem> {
   const res = await fetch(`${API_BASE}/api/blog/${slug}/`, { credentials: "same-origin" });
   if (!res.ok) throw new Error("مقاله یافت نشد");
