@@ -229,4 +229,14 @@ class PasswordResetConfirmView(APIView):
         otp.save(update_fields=["consumed_at"])
         otp.user.set_password(new_password)
         otp.user.save(update_fields=["password"])
+        # ابطال همه توکن‌های Refresh قبلی کاربر
+        from rest_framework_simplejwt.token_blacklist.models import (
+            BlacklistedToken,
+            OutstandingToken,
+        )
+
+        for outstanding in OutstandingToken.objects.filter(
+            user=otp.user
+        ).exclude(blacklistedtoken__isnull=False):
+            BlacklistedToken.objects.get_or_create(token=outstanding)
         return Response({"detail": "رمز عبور با موفقیت تغییر کرد."})
