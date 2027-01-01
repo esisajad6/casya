@@ -175,6 +175,57 @@ export default function MyCasesPage() {
         subtitle="پرونده‌های حقوقی خود را بسازید، ویرایش کنید یا حذف کنید."
       />
 
+      <h2 className="mt-10 mb-4 text-lg font-bold">پرونده‌های شما</h2>
+
+      {items.length === 0 ? (
+        <Card>
+          <p className="text-sm text-ink/70">
+            هنوز پرونده‌ای ندارید. اولین پرونده را از فرم پایین بسازید.
+          </p>
+        </Card>
+      ) : (
+        <div className="space-y-4">
+          {items.map((item) => (
+            <Card key={item.id}>
+              <div className="flex items-center justify-between gap-3">
+                <Link href={`/my-cases/${item.id}`} className="font-semibold hover:text-brand-900">
+                  {item.title}
+                </Link>
+                <span className="rounded-full bg-brand-50 px-3 py-1 text-xs text-brand-900">
+                  {item.status_display}
+                </span>
+              </div>
+
+              <dl className="mt-3 space-y-1 text-sm text-ink/70">
+                {item.case_number ? <div>شماره پرونده: {item.case_number}</div> : null}
+                {item.court ? <div>مرجع رسیدگی: {item.court}</div> : null}
+                {item.subject ? <div>موضوع: {item.subject}</div> : null}
+                {item.lawyer_name ? <div>وکیل: {item.lawyer_name}</div> : null}
+                {item.description ? <p className="leading-7">{item.description}</p> : null}
+              </dl>
+
+              <p className="mt-3 text-xs text-ink/50">
+                آخرین بروزرسانی: {new Date(item.updated_at).toLocaleString("fa-IR")}
+              </p>
+
+              <div className="mt-4 flex gap-3">
+                <Link href={`/my-cases/${item.id}`} className="btn-primary">
+                  ورود به پرونده
+                </Link>
+                <button type="button" className="btn-primary" onClick={() => onEdit(item)}>
+                  ویرایش
+                </button>
+                <button type="button" className="btn-primary" onClick={() => onDelete(item)}>
+                  حذف
+                </button>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      <h2 className="mt-10 mb-4 text-lg font-bold">ساخت پرونده جدید</h2>
+
       <Card className="mt-8">
         <form onSubmit={onSubmit} className="space-y-4">
           {field("عنوان پرونده", "title", title, setTitle, "مثلاً: مطالبه وجه", true)}
@@ -233,55 +284,6 @@ export default function MyCasesPage() {
           </div>
         </form>
       </Card>
-
-      <h2 className="mt-10 mb-4 text-lg font-bold">پرونده‌های شما</h2>
-
-      {items.length === 0 ? (
-        <Card>
-          <p className="text-sm text-ink/70">
-            هنوز پرونده‌ای ندارید. اولین پرونده را از فرم بالا بسازید.
-          </p>
-        </Card>
-      ) : (
-        <div className="space-y-4">
-          {items.map((item) => (
-            <Card key={item.id}>
-              <div className="flex items-center justify-between gap-3">
-                <Link href={`/my-cases/${item.id}`} className="font-semibold hover:text-brand-900">
-                  {item.title}
-                </Link>
-                <span className="rounded-full bg-brand-50 px-3 py-1 text-xs text-brand-900">
-                  {item.status_display}
-                </span>
-              </div>
-
-              <dl className="mt-3 space-y-1 text-sm text-ink/70">
-                {item.case_number ? <div>شماره پرونده: {item.case_number}</div> : null}
-                {item.court ? <div>مرجع رسیدگی: {item.court}</div> : null}
-                {item.subject ? <div>موضوع: {item.subject}</div> : null}
-                {item.lawyer_name ? <div>وکیل: {item.lawyer_name}</div> : null}
-                {item.description ? <p className="leading-7">{item.description}</p> : null}
-              </dl>
-
-              <p className="mt-3 text-xs text-ink/50">
-                آخرین بروزرسانی: {new Date(item.updated_at).toLocaleString("fa-IR")}
-              </p>
-
-              <div className="mt-4 flex gap-3">
-                <Link href={`/my-cases/${item.id}`} className="btn-primary">
-                  ورود به پرونده
-                </Link>
-                <button type="button" className="btn-primary" onClick={() => onEdit(item)}>
-                  ویرایش
-                </button>
-                <button type="button" className="btn-primary" onClick={() => onDelete(item)}>
-                  حذف
-                </button>
-              </div>
-            </Card>
-          ))}
-        </div>
-      )}
     </section>
   );
 }
