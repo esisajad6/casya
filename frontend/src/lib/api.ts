@@ -235,3 +235,30 @@ export function confirmPasswordReset(phone: string, code: string, newPassword: s
     new_password: newPassword,
   });
 }
+
+export type PostItem = {
+  id: number;
+  title: string;
+  slug: string;
+  summary: string;
+  content: string;
+  image_url: string;
+  author_name: string;
+  status: "draft" | "published";
+  published_at: string | null;
+  seo_title: string;
+  seo_description: string;
+  seo_keywords: string;
+};
+
+export async function listPosts(): Promise<PostItem[]> {
+  const res = await fetch(`${API_BASE}/api/blog/`, { credentials: "same-origin" });
+  if (!res.ok) throw new Error("خطا در دریافت مقاله‌ها");
+  return (await res.json()) as PostItem[];
+}
+
+export async function getPostBySlug(slug: string): Promise<PostItem> {
+  const res = await fetch(`${API_BASE}/api/blog/${slug}/`, { credentials: "same-origin" });
+  if (!res.ok) throw new Error("مقاله یافت نشد");
+  return (await res.json()) as PostItem;
+}

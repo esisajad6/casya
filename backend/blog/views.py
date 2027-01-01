@@ -10,6 +10,8 @@ from .serializers import PostSerializer
 
 class PostViewSet(viewsets.ModelViewSet):
     serializer_class = PostSerializer
+    lookup_field = "slug"
+    lookup_value_regex = "[^/.]+"
 
     def get_permissions(self):
         if self.request.method in SAFE_METHODS:
