@@ -12,7 +12,7 @@ from .serializers import (
     RegisterSerializer,
     UserSerializer,
 )
-from .sms import get_sms_backend
+from .tasks import send_password_reset_code_task
 
 
 def token_payload(user):
@@ -181,7 +181,7 @@ class PasswordResetRequestView(APIView):
                 expires_at=timezone.now() + timedelta(minutes=5),
             )
             # TODO: اتصال به پیامک؛ فعلاً فقط برای تست در لاگ سرور
-            get_sms_backend().send_password_reset_code(phone, code)
+            send_password_reset_code_task.delay(phone, code)
 
         return Response({"detail": "اگر حساب موجود باشد، کد بازنشانی ارسال شد."})
 
