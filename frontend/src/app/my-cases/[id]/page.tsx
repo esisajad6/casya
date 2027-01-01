@@ -16,6 +16,7 @@ import {
   type CaseDocumentItem,
   type CaseItem,
   type ConsultationRequest,
+  type ConsultationRequest,
 } from "@/lib/api";
 import { Card, SectionHeading, Spinner } from "@/components/ui";
 
@@ -42,6 +43,13 @@ export default function CaseDetailPage() {
   const [file, setFile] = useState<File | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const [consultations, setConsultations] = useState<ConsultationRequest[]>([]);
+  const [consultSubject, setConsultSubject] = useState("");
+  const [consultDescription, setConsultDescription] = useState("");
+  const [consultError, setConsultError] = useState("");
+  const [consultSuccess, setConsultSuccess] = useState("");
+  const [consultSubmitting, setConsultSubmitting] = useState(false);
 
   const [consultations, setConsultations] = useState<ConsultationRequest[]>([]);
   const [consultSubject, setConsultSubject] = useState("");
@@ -176,6 +184,28 @@ export default function CaseDetailPage() {
     }
   }
 
+  async function onConsultSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setConsultError("");
+    setConsultSuccess("");
+    setConsultSubmitting(true);
+    try {
+      await createConsultation(consultSubject.trim(), consultDescription.trim(), caseId);
+      setConsultSubject("");
+      setConsultDescription("");
+      setConsultSuccess("درخواست مشاوره برای این پرونده ثبت شد.");
+      setConsultations(await listConsultations(caseId));
+    } catch (err) {
+      if (err instanceof AuthRequiredError) {
+        router.push("/login");
+        return;
+      }
+      setConsultError(err instanceof Error ? err.message : "خطا در ثبت درخواست مشاوره");
+    } finally {
+      setConsultSubmitting(false);
+    }
+  }
+
   if (loading) {
     return (
       <section className="mx-auto flex max-w-4xl justify-center px-4 py-16">
@@ -217,6 +247,75 @@ export default function CaseDetailPage() {
           </p>
         </dl>
       </Card>
+
+      <h2 className="mt-10 mb-4 text-lg font-bold">درخواست مشاوره برای این پرونده</h2>
+
+      <Card>
+        <form onSubmit={onConsultSubmit} className="space-y-4">
+          <div>
+            <label htmlFor="consult-subject" className="mb-1 block text-sm">
+              موضوع
+            </label>
+            <input
+              id="consult-subject"
+              className="input-base w-full"
+              value={consultSubject}
+              onChange={(e) => setConsultSubject(e.target.value)}
+              placeholder="مثلاً: مشکل در قرارداد کاری"
+              required
+            />
+          </div>
+          <div>
+            <label htmlFor="consult-description" className="mb-1 block text-sm">
+              شرح مسئله
+            </label>
+            <textarea
+              id="consult-description"
+              className="input-base w-full"
+              value={consultDescription}
+              onChange={(e) => setConsultDescription(e.target.value)}
+              placeholder="جزئیات مسئله حقوقی خود را بنویسید..."
+              rows={5}
+              required
+            />
+          </div>
+          {consultError ? (
+            <p className="rounded-card bg-red-50 px-3 py-2 text-sm text-red-700">{consultError}</p>
+          ) : null}
+          {consultSuccess ? (
+            <p className="rounded-card bg-green-50 px-3 py-2 text-sm text-green-700">
+              {consultSuccess}
+            </p>
+          ) : null}
+          <button type="submit" className="btn-primary w-full" disabled={consultSubmitting}>
+            {consultSubmitting ? "در حال ثبت..." : "ثبت درخواست مشاوره"}
+          </button>
+        </form>
+      </Card>
+
+      <h3 className="mt-8 mb-4 text-base font-bold">مشاوره‌های این پرونده</h3>
+      <div className="space-y-4">
+        {consultations.length === 0 ? (
+          <Card>
+            <p className="text-sm text-ink/70">هنوز درخواستی برای این پرونده ثبت نشده است.</p>
+          </Card>
+        ) : (
+          consultations.map((item) => (
+            <Card key={item.id}>
+              <div className="flex items-center justify-between gap-3">
+                <h4 className="font-semibold">{item.subject}</h4>
+                <span className="rounded-full bg-brand-50 px-3 py-1 text-xs text-brand-900">
+                  {item.status_display}
+                </span>
+              </div>
+              <p className="mt-2 text-sm leading-7 text-ink/70">{item.description}</p>
+              <p className="mt-3 text-xs text-ink/50">
+                {new Date(item.created_at).toLocaleString("fa-IR")}
+              </p>
+            </Card>
+          ))
+        )}
+      </div>
 
       <h2 className="mt-10 mb-4 text-lg font-bold">درخواست مشاوره برای این پرونده</h2>
 
