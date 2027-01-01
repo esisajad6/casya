@@ -1,5 +1,8 @@
 import os
 from datetime import timedelta
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 def env_list(name):
@@ -90,3 +93,31 @@ CELERY_TASK_ALWAYS_EAGER = os.getenv("CELERY_TASK_ALWAYS_EAGER", "false").lower(
     "true",
     "yes",
 }
+
+# --- Private MinIO storage for case documents ---
+USE_MINIO = os.getenv("USE_MINIO", "false").lower() in {"1", "true", "yes"}
+MEDIA_URL = "/media/"
+MEDIA_ROOT = os.path.join(BASE_DIR, "media") if "BASE_DIR" in globals() else "media"
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
+if USE_MINIO:
+    STORAGES["default"] = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "access_key": os.environ["MINIO_ACCESS_KEY"],
+            "secret_key": os.environ["MINIO_SECRET_KEY"],
+            "bucket_name": os.environ.get("MINIO_BUCKET", "kasia-dev"),
+            "endpoint_url": os.environ.get("MINIO_ENDPOINT", "http://minio:9000"),
+            "region_name": "us-east-1",
+            "default_acl": "private",
+            "file_overwrite": False,
+            "querystring_auth": True,
+            "signature_version": "s3v4",
+        },
+    }
