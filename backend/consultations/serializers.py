@@ -96,6 +96,10 @@ class ConsultationRequestSerializer(serializers.ModelSerializer):
         return attrs
 
     def create(self, validated_data):
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        if user is not None and getattr(user, "is_authenticated", False):
+            validated_data.setdefault("user", user)
         if validated_data.get("is_urgent") and validated_data.get("receipt"):
             validated_data["receipt_status"] = ConsultationRequest.ReceiptStatus.PENDING
         return super().create(validated_data)
