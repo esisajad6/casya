@@ -107,7 +107,7 @@ export default function Header() {
           </nav>
 
           <div className="flex items-center gap-3">
-            <Link href="/consultation" className="btn-primary hidden sm:inline-flex">
+            <Link href="/my-cases" className="btn-primary hidden sm:inline-flex">
               مشاوره حقوقی
             </Link>
             <button
@@ -135,11 +135,7 @@ export default function Header() {
                   {link.label}
                 </Link>
               ))}
-              <Link
-                href="/consultation"
-                onClick={() => setOpen(false)}
-                className="btn-primary mt-2"
-              >
+              <Link href="/my-cases" onClick={() => setOpen(false)} className="btn-primary mt-2">
                 مشاوره حقوقی
               </Link>
               {user ? (

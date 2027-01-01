@@ -21,7 +21,7 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       await register(phone, fullName, password);
-      router.push("/consultation");
+      router.push("/my-cases");
     } catch (err) {
       setError(err instanceof Error ? err.message : "خطا در ثبت‌نام");
     } finally {

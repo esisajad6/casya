@@ -20,7 +20,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await login(phone, password);
-      router.push("/consultation");
+      router.push("/my-cases");
     } catch (err) {
       setError(err instanceof Error ? err.message : "خطا در ورود");
     } finally {

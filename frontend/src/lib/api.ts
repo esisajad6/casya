@@ -72,6 +72,8 @@ export async function logout(): Promise<void> {
 
 export type ConsultationRequest = {
   id: number;
+  case: number | null;
+  case_title: string | null;
   subject: string;
   description: string;
   status: string;
@@ -80,8 +82,9 @@ export type ConsultationRequest = {
   updated_at: string;
 };
 
-export async function listConsultations(): Promise<ConsultationRequest[]> {
-  const res = await fetch(`${API_BASE}/api/consultations`, {
+export async function listConsultations(caseId?: number): Promise<ConsultationRequest[]> {
+  const query = caseId ? `?case=${caseId}` : "";
+  const res = await fetch(`${API_BASE}/api/consultations${query}`, {
     credentials: "same-origin",
   });
 
@@ -96,6 +99,7 @@ export async function listConsultations(): Promise<ConsultationRequest[]> {
 export async function createConsultation(
   subject: string,
   description: string,
+  caseId: number,
 ): Promise<ConsultationRequest> {
   const res = await fetch(`${API_BASE}/api/consultations`, {
     method: "POST",
@@ -103,14 +107,18 @@ export async function createConsultation(
       "Content-Type": "application/json",
     },
     credentials: "same-origin",
-    body: JSON.stringify({ subject, description }),
+    body: JSON.stringify({ subject, description, case: caseId }),
   });
 
   if (res.status === 401) throw new AuthRequiredError();
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const detail =
-      data?.detail ?? data?.subject?.[0] ?? data?.description?.[0] ?? "خطا در ثبت درخواست مشاوره";
+      data?.detail ??
+      data?.subject?.[0] ??
+      data?.description?.[0] ??
+      data?.case?.[0] ??
+      "خطا در ثبت درخواست مشاوره";
     throw new Error(detail);
   }
   return data as ConsultationRequest;

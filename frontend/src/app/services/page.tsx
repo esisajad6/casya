@@ -26,7 +26,7 @@ export default function ServicesPage() {
         ))}
       </div>
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link href="/consultation" className="btn-primary">
+        <Link href="/my-cases" className="btn-primary">
           درخواست مشاوره
         </Link>
         <Link href="/how-it-works" className="btn-primary">

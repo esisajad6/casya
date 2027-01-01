@@ -24,7 +24,7 @@ export default function AboutPage() {
         <Link href="/services" className="btn-primary">
           مشاهده خدمات
         </Link>
-        <Link href="/consultation" className="btn-primary">
+        <Link href="/my-cases" className="btn-primary">
           درخواست مشاوره
         </Link>
       </div>

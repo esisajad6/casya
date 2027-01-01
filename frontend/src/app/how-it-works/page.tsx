@@ -24,7 +24,7 @@ export default function HowItWorksPage() {
         ))}
       </div>
       <div className="mt-6 flex flex-wrap gap-3">
-        <Link href="/consultation" className="btn-primary">
+        <Link href="/my-cases" className="btn-primary">
           شروع درخواست مشاوره
         </Link>
         <Link href="/faq" className="btn-primary">

@@ -112,7 +112,7 @@ export default function Home() {
 
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link
-              href="/consultation"
+              href="/my-cases"
               className="btn-primary bg-accent-500 text-brand-950 hover:bg-accent-400"
             >
               مشاهده خدمات
@@ -136,7 +136,7 @@ export default function Home() {
                 درخواست مشاوره بدهید.
               </p>
               <Link
-                href="/consultation"
+                href="/my-cases"
                 className="mt-5 inline-block text-sm font-bold text-accent-400 hover:text-accent-500"
               >
                 درخواست مشاوره ←
@@ -189,7 +189,7 @@ export default function Home() {
               <p className="mt-3 text-xs font-bold text-brand-600">{s.meta}</p>
 
               <Link
-                href="/consultation"
+                href="/my-cases"
                 className="mt-5 inline-block text-sm font-bold text-brand-700 hover:text-brand-900"
               >
                 درخواست مشاوره ←

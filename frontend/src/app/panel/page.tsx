@@ -99,7 +99,7 @@ export default function PanelPage() {
             )}
 
             <div className="flex flex-wrap gap-3 pt-2">
-              <Link href="/consultation" className="btn-primary">
+              <Link href="/my-cases" className="btn-primary">
                 درخواست مشاوره
               </Link>
               <Link href="/my-cases" className="btn-primary">
