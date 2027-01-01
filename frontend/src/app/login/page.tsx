@@ -74,6 +74,12 @@ export default function LoginPage() {
           </button>
         </form>
 
+        <p className="mt-3 text-center text-sm text-ink/70">
+          <Link href="/forgot-password" className="font-semibold text-brand-900 underline">
+            رمز عبور را فراموش کرده‌ام
+          </Link>
+        </p>
+
         <p className="mt-4 text-center text-sm text-ink/70">
           حساب ندارید؟{" "}
           <Link href="/register" className="font-semibold text-brand-900 underline">

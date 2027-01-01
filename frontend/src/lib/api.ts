@@ -197,3 +197,37 @@ export async function deleteCase(id: number): Promise<void> {
     throw new Error(firstError(data, "خطا در حذف پرونده"));
   }
 }
+
+type DetailResponse = { detail: string };
+
+async function postDetail(path: string, body: unknown): Promise<DetailResponse> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "same-origin",
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const detail =
+      data?.detail ??
+      data?.phone?.[0] ??
+      data?.code?.[0] ??
+      data?.new_password?.[0] ??
+      "خطا در برقراری ارتباط با سرور";
+    throw new Error(detail);
+  }
+  return data as DetailResponse;
+}
+
+export function requestPasswordReset(phone: string) {
+  return postDetail("/api/auth/password-reset/request", { phone });
+}
+
+export function confirmPasswordReset(phone: string, code: string, newPassword: string) {
+  return postDetail("/api/auth/password-reset/confirm", {
+    phone,
+    code,
+    new_password: newPassword,
+  });
+}
