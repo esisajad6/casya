@@ -1,8 +1,3 @@
-import logging
-
-logger = logging.getLogger(__name__)
-
-
 class ConsoleSMSBackend:
     """بک‌اند کنسول برای توسعه؛ در تولید با سرویس پیامک واقعی جایگزین می‌شود."""
 
