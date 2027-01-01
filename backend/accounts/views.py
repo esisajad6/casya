@@ -6,6 +6,7 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from .sms import get_sms_backend
 from .serializers import (
     PasswordResetConfirmSerializer,
     PasswordResetRequestSerializer,
@@ -180,7 +181,7 @@ class PasswordResetRequestView(APIView):
                 expires_at=timezone.now() + timedelta(minutes=5),
             )
             # TODO: اتصال به پیامک؛ فعلاً فقط برای تست در لاگ سرور
-            print(f"[PASSWORD_RESET_OTP] phone={phone} code={code}", flush=True)
+            get_sms_backend().send_password_reset_code(phone, code)
 
         return Response({"detail": "اگر حساب موجود باشد، کد بازنشانی ارسال شد."})
 
