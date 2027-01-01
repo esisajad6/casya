@@ -53,30 +53,67 @@ function ResetPasswordForm() {
       <Card className="mt-8">
         <form onSubmit={onSubmit} className="space-y-4">
           <div>
-            <label htmlFor="phone" className="mb-1 block text-sm">شماره موبایل</label>
-            <input id="phone" className="input-base w-full" value={phone}
-              onChange={(e) => setPhone(e.target.value)} placeholder="0912..."
-              inputMode="tel" required />
+            <label htmlFor="phone" className="mb-1 block text-sm">
+              شماره موبایل
+            </label>
+            <input
+              id="phone"
+              className="input-base w-full"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="0912..."
+              inputMode="tel"
+              required
+            />
           </div>
           <div>
-            <label htmlFor="code" className="mb-1 block text-sm">کد بازنشانی ۶ رقمی</label>
-            <input id="code" className="input-base w-full" value={code}
-              onChange={(e) => setCode(e.target.value)} placeholder="123456"
-              inputMode="numeric" maxLength={6} required />
+            <label htmlFor="code" className="mb-1 block text-sm">
+              کد بازنشانی ۶ رقمی
+            </label>
+            <input
+              id="code"
+              className="input-base w-full"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              placeholder="123456"
+              inputMode="numeric"
+              maxLength={6}
+              required
+            />
           </div>
           <div>
-            <label htmlFor="newPassword" className="mb-1 block text-sm">رمز عبور جدید</label>
-            <input id="newPassword" type="password" className="input-base w-full"
-              value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required />
+            <label htmlFor="newPassword" className="mb-1 block text-sm">
+              رمز عبور جدید
+            </label>
+            <input
+              id="newPassword"
+              type="password"
+              className="input-base w-full"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              required
+            />
           </div>
           <div>
-            <label htmlFor="confirmPassword" className="mb-1 block text-sm">تکرار رمز عبور جدید</label>
-            <input id="confirmPassword" type="password" className="input-base w-full"
-              value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
+            <label htmlFor="confirmPassword" className="mb-1 block text-sm">
+              تکرار رمز عبور جدید
+            </label>
+            <input
+              id="confirmPassword"
+              type="password"
+              className="input-base w-full"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+            />
           </div>
 
-          {error ? <p className="rounded-card bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
-          {message ? <p className="rounded-card bg-green-50 px-3 py-2 text-sm text-green-700">{message}</p> : null}
+          {error ? (
+            <p className="rounded-card bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
+          ) : null}
+          {message ? (
+            <p className="rounded-card bg-green-50 px-3 py-2 text-sm text-green-700">{message}</p>
+          ) : null}
 
           <button type="submit" className="btn-primary w-full" disabled={loading}>
             {loading ? "در حال ثبت..." : "ثبت رمز عبور جدید"}
