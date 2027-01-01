@@ -51,3 +51,60 @@ class Case(models.Model):
     @property
     def is_deleted(self):
         return self.deleted_at is not None
+
+
+class CaseDocument(models.Model):
+    class Kind(models.TextChoices):
+        TEXT = "text", "متن"
+        FILE = "file", "فایل"
+        IMAGE = "image", "تصویر"
+        AUDIO = "audio", "صوت"
+        VIDEO = "video", "ویدئو"
+
+    case = models.ForeignKey(
+        Case,
+        on_delete=models.CASCADE,
+        related_name="documents",
+        verbose_name="پرونده",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="case_documents",
+        verbose_name="کاربر",
+    )
+    title = models.CharField("عنوان مدرک", max_length=200, blank=True)
+    kind = models.CharField(
+        "نوع مدرک",
+        max_length=20,
+        choices=Kind.choices,
+        default=Kind.TEXT,
+    )
+    text = models.TextField("متن توضیحات", blank=True)
+    file = models.FileField(
+        "فایل مدرک",
+        upload_to="case-documents/%Y/%m/",
+        blank=True,
+    )
+    original_name = models.CharField("نام اصلی فایل", max_length=255, blank=True)
+    content_type = models.CharField("نوع فایل", max_length=100, blank=True)
+    size_bytes = models.PositiveBigIntegerField("حجم فایل", default=0)
+
+    # حذف نرم: فایل و رکورد روی سرور می‌ماند، فقط دسترسی کاربر قطع می‌شود.
+    deleted_at = models.DateTimeField("زمان حذف", null=True, blank=True)
+
+    created_at = models.DateTimeField("زمان ثبت", auto_now_add=True)
+    updated_at = models.DateTimeField("زمان بروزرسانی", auto_now=True)
+
+    class Meta:
+        verbose_name = "مدرک پرونده"
+        verbose_name_plural = "مدارک پرونده"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        label = self.title or self.original_name or "مدرک بدون عنوان"
+        return f"{label} - {self.case.title}"
+
+    @property
+    def is_deleted(self):
+        return self.deleted_at is not None
