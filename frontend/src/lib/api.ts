@@ -412,6 +412,10 @@ export type PostItem = {
   seo_description: string;
   seo_keywords: string;
   section: string;
+  video_url: string;
+  audio_url: string;
+  file_url: string;
+  file_name: string;
 };
 
 export async function listPosts(): Promise<PostItem[]> {

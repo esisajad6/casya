@@ -4,57 +4,139 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('blog', '0001_initial'),
+        ("blog", "0001_initial"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='SitePage',
+            name="SitePage",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('key', models.CharField(choices=[('home', 'صفحه اصلی'), ('about', 'درباره ما'), ('contact', 'تماس با ما'), ('services', 'خدمات'), ('how_it_works', 'نحوه کار'), ('faq', 'پرسش\u200cهای متداول'), ('privacy', 'حریم خصوصی'), ('terms', 'شرایط استفاده')], max_length=50, unique=True, verbose_name='کلید صفحه')),
-                ('title', models.CharField(blank=True, max_length=200, verbose_name='عنوان')),
-                ('subtitle', models.TextField(blank=True, verbose_name='زیرعنوان / متن بالای صفحه')),
-                ('body', models.TextField(blank=True, verbose_name='متن اصلی')),
-                ('image_url', models.URLField(blank=True, max_length=500, verbose_name='آدرس تصویر')),
-                ('video_url', models.URLField(blank=True, max_length=500, verbose_name='آدرس فیلم')),
-                ('audio_url', models.URLField(blank=True, max_length=500, verbose_name='آدرس صوت')),
-                ('file_url', models.URLField(blank=True, max_length=500, verbose_name='آدرس فایل دانلود')),
-                ('file_name', models.CharField(blank=True, max_length=200, verbose_name='نام فایل دانلود')),
-                ('seo_title', models.CharField(blank=True, max_length=200, verbose_name='عنوان سئو')),
-                ('seo_description', models.TextField(blank=True, verbose_name='توضیحات سئو')),
-                ('updated_at', models.DateTimeField(auto_now=True, verbose_name='زمان بروزرسانی')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                (
+                    "key",
+                    models.CharField(
+                        choices=[
+                            ("home", "صفحه اصلی"),
+                            ("about", "درباره ما"),
+                            ("contact", "تماس با ما"),
+                            ("services", "خدمات"),
+                            ("how_it_works", "نحوه کار"),
+                            ("faq", "پرسش\u200cهای متداول"),
+                            ("privacy", "حریم خصوصی"),
+                            ("terms", "شرایط استفاده"),
+                        ],
+                        max_length=50,
+                        unique=True,
+                        verbose_name="کلید صفحه",
+                    ),
+                ),
+                (
+                    "title",
+                    models.CharField(blank=True, max_length=200, verbose_name="عنوان"),
+                ),
+                (
+                    "subtitle",
+                    models.TextField(
+                        blank=True, verbose_name="زیرعنوان / متن بالای صفحه"
+                    ),
+                ),
+                ("body", models.TextField(blank=True, verbose_name="متن اصلی")),
+                (
+                    "image_url",
+                    models.URLField(
+                        blank=True, max_length=500, verbose_name="آدرس تصویر"
+                    ),
+                ),
+                (
+                    "video_url",
+                    models.URLField(
+                        blank=True, max_length=500, verbose_name="آدرس فیلم"
+                    ),
+                ),
+                (
+                    "audio_url",
+                    models.URLField(
+                        blank=True, max_length=500, verbose_name="آدرس صوت"
+                    ),
+                ),
+                (
+                    "file_url",
+                    models.URLField(
+                        blank=True, max_length=500, verbose_name="آدرس فایل دانلود"
+                    ),
+                ),
+                (
+                    "file_name",
+                    models.CharField(
+                        blank=True, max_length=200, verbose_name="نام فایل دانلود"
+                    ),
+                ),
+                (
+                    "seo_title",
+                    models.CharField(
+                        blank=True, max_length=200, verbose_name="عنوان سئو"
+                    ),
+                ),
+                (
+                    "seo_description",
+                    models.TextField(blank=True, verbose_name="توضیحات سئو"),
+                ),
+                (
+                    "updated_at",
+                    models.DateTimeField(auto_now=True, verbose_name="زمان بروزرسانی"),
+                ),
             ],
             options={
-                'verbose_name': 'صفحه سایت',
-                'verbose_name_plural': 'صفحات سایت',
+                "verbose_name": "صفحه سایت",
+                "verbose_name_plural": "صفحات سایت",
             },
         ),
         migrations.AddField(
-            model_name='post',
-            name='audio_url',
-            field=models.URLField(blank=True, max_length=500, verbose_name='آدرس صوت'),
+            model_name="post",
+            name="audio_url",
+            field=models.URLField(blank=True, max_length=500, verbose_name="آدرس صوت"),
         ),
         migrations.AddField(
-            model_name='post',
-            name='file_name',
-            field=models.CharField(blank=True, max_length=200, verbose_name='نام فایل دانلود'),
+            model_name="post",
+            name="file_name",
+            field=models.CharField(
+                blank=True, max_length=200, verbose_name="نام فایل دانلود"
+            ),
         ),
         migrations.AddField(
-            model_name='post',
-            name='file_url',
-            field=models.URLField(blank=True, max_length=500, verbose_name='آدرس فایل دانلود'),
+            model_name="post",
+            name="file_url",
+            field=models.URLField(
+                blank=True, max_length=500, verbose_name="آدرس فایل دانلود"
+            ),
         ),
         migrations.AddField(
-            model_name='post',
-            name='section',
-            field=models.CharField(choices=[('magazine', 'مجله حقوقی'), ('home_featured', 'ویژه صفحه اصلی'), ('services', 'خدمات'), ('guide', 'راهنما')], default='magazine', max_length=50, verbose_name='بخش نمایش'),
+            model_name="post",
+            name="section",
+            field=models.CharField(
+                choices=[
+                    ("magazine", "مجله حقوقی"),
+                    ("home_featured", "ویژه صفحه اصلی"),
+                    ("services", "خدمات"),
+                    ("guide", "راهنما"),
+                ],
+                default="magazine",
+                max_length=50,
+                verbose_name="بخش نمایش",
+            ),
         ),
         migrations.AddField(
-            model_name='post',
-            name='video_url',
-            field=models.URLField(blank=True, max_length=500, verbose_name='آدرس فیلم'),
+            model_name="post",
+            name="video_url",
+            field=models.URLField(blank=True, max_length=500, verbose_name="آدرس فیلم"),
         ),
     ]
