@@ -115,8 +115,15 @@ class CaseMessage(models.Model):
         USER = "user", "کاربر"
         ASSISTANT = "assistant", "دستیار"
 
-    case = models.ForeignKey(Case, on_delete=models.CASCADE, related_name="messages", verbose_name="پرونده")
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="case_messages", verbose_name="کاربر")
+    case = models.ForeignKey(
+        Case, on_delete=models.CASCADE, related_name="messages", verbose_name="پرونده"
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="case_messages",
+        verbose_name="کاربر",
+    )
     role = models.CharField("نقش", max_length=20, choices=Role.choices)
     content = models.TextField("متن پیام")
     created_at = models.DateTimeField("زمان ثبت", auto_now_add=True)

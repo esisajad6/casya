@@ -6,27 +6,60 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('cases', '0002_casedocument'),
+        ("cases", "0002_casedocument"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='CaseMessage',
+            name="CaseMessage",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('role', models.CharField(choices=[('user', 'کاربر'), ('assistant', 'دستیار')], max_length=20, verbose_name='نقش')),
-                ('content', models.TextField(verbose_name='متن پیام')),
-                ('created_at', models.DateTimeField(auto_now_add=True, verbose_name='زمان ثبت')),
-                ('case', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='messages', to='cases.case', verbose_name='پرونده')),
-                ('user', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='case_messages', to=settings.AUTH_USER_MODEL, verbose_name='کاربر')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                (
+                    "role",
+                    models.CharField(
+                        choices=[("user", "کاربر"), ("assistant", "دستیار")],
+                        max_length=20,
+                        verbose_name="نقش",
+                    ),
+                ),
+                ("content", models.TextField(verbose_name="متن پیام")),
+                (
+                    "created_at",
+                    models.DateTimeField(auto_now_add=True, verbose_name="زمان ثبت"),
+                ),
+                (
+                    "case",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="messages",
+                        to="cases.case",
+                        verbose_name="پرونده",
+                    ),
+                ),
+                (
+                    "user",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="case_messages",
+                        to=settings.AUTH_USER_MODEL,
+                        verbose_name="کاربر",
+                    ),
+                ),
             ],
             options={
-                'verbose_name': 'پیام پرونده',
-                'verbose_name_plural': 'پیام\u200cهای پرونده',
-                'ordering': ['created_at'],
+                "verbose_name": "پیام پرونده",
+                "verbose_name_plural": "پیام\u200cهای پرونده",
+                "ordering": ["created_at"],
             },
         ),
     ]

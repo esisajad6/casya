@@ -9,4 +9,6 @@ router.register(
 )
 router.register(r"", CaseViewSet, basename="case")
 
-urlpatterns = router.urls + [re_path(r"(?P<case_id>[^/.]+)/chat/", CaseChatView.as_view(), name="case-chat")]
+urlpatterns = router.urls + [
+    re_path(r"(?P<case_id>[^/.]+)/chat/", CaseChatView.as_view(), name="case-chat")
+]

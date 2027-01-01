@@ -115,7 +115,12 @@ class CaseChatView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_case(self):
-        return get_object_or_404(Case, id=self.kwargs["case_id"], user=self.request.user, deleted_at__isnull=True)
+        return get_object_or_404(
+            Case,
+            id=self.kwargs["case_id"],
+            user=self.request.user,
+            deleted_at__isnull=True,
+        )
 
     def get(self, request, case_id):
         case = self.get_case()
@@ -127,12 +132,22 @@ class CaseChatView(APIView):
         content = (request.data.get("content") or "").strip()
         if not content:
             raise ValidationError({"content": "متن پیام خالی است."})
-        user_msg = CaseMessage.objects.create(case=case, user=request.user, role=CaseMessage.Role.USER, content=content)
+        user_msg = CaseMessage.objects.create(
+            case=case, user=request.user, role=CaseMessage.Role.USER, content=content
+        )
         # پاسخ موقت ساختاری: بعداً با AI واقعی جایگزین می‌شود
         reply = (
             f"پیام شما درباره پرونده «{case.title}» ثبت شد. "
             "دستیار هوشمند به‌زودی پاسخ دقیق‌تری بر اساس "
             "مدارک این پرونده ارائه می‌کند."
         )
-        assistant_msg = CaseMessage.objects.create(case=case, user=request.user, role=CaseMessage.Role.ASSISTANT, content=reply)
-        return Response({"user": CaseMessageSerializer(user_msg).data, "assistant": CaseMessageSerializer(assistant_msg).data}, status=201)
+        assistant_msg = CaseMessage.objects.create(
+            case=case, user=request.user, role=CaseMessage.Role.ASSISTANT, content=reply
+        )
+        return Response(
+            {
+                "user": CaseMessageSerializer(user_msg).data,
+                "assistant": CaseMessageSerializer(assistant_msg).data,
+            },
+            status=201,
+        )
