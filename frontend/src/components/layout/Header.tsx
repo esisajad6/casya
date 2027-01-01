@@ -7,6 +7,9 @@ const links = [
   { href: "/", label: "خانه" },
   { href: "/services", label: "خدمات" },
   { href: "/blog", label: "مجله حقوقی" },
+  { href: "/about", label: "درباره ما" },
+  { href: "/how-it-works", label: "نحوه کار" },
+  { href: "/faq", label: "پرسش‌های متداول" },
   { href: "/contact", label: "تماس با ما" },
 ];
 

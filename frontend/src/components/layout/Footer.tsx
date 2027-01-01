@@ -34,6 +34,31 @@ export default function Footer() {
                 تماس با ما
               </Link>
             </li>
+            <li>
+              <Link href="/about" className="hover:text-white">
+                درباره ما
+              </Link>
+            </li>
+            <li>
+              <Link href="/how-it-works" className="hover:text-white">
+                نحوه کار
+              </Link>
+            </li>
+            <li>
+              <Link href="/faq" className="hover:text-white">
+                پرسش‌های متداول
+              </Link>
+            </li>
+            <li>
+              <Link href="/privacy" className="hover:text-white">
+                حریم خصوصی
+              </Link>
+            </li>
+            <li>
+              <Link href="/terms" className="hover:text-white">
+                شرایط استفاده
+              </Link>
+            </li>
           </ul>
         </div>
 
