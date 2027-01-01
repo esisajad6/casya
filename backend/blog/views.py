@@ -5,7 +5,7 @@ from rest_framework.permissions import SAFE_METHODS, AllowAny
 from accounts.permissions import IsAdminOrContentProducer
 
 from .models import Post
-from .serializers import PostSerializer
+from .serializers import PostSerializer, SitePageSerializer
 
 
 class PostViewSet(viewsets.ModelViewSet):
@@ -37,3 +37,19 @@ class PostViewSet(viewsets.ModelViewSet):
         if post.status == Post.Status.PUBLISHED and post.published_at is None:
             post.published_at = timezone.now()
             post.save(update_fields=["published_at", "updated_at"])
+
+
+class SitePageViewSet(viewsets.ModelViewSet):
+    """خواندن عمومی؛ ویرایش فقط مدیر/تولیدکننده محتوا."""
+
+    serializer_class = SitePageSerializer
+    queryset = SitePage.objects.all()
+    lookup_field = "key"
+
+    def get_permissions(self):
+        if self.request.method in SAFE_METHODS:
+            return [AllowAny()]
+        return [IsAdminOrContentProducer()]
+
+    def perform_create(self, serializer):
+        serializer.save()

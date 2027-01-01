@@ -121,6 +121,11 @@ export default function PanelPage() {
                   پنل تولید محتوا
                 </Link>
               ) : null}
+              {hasAdminAccess(user) ? (
+                <Link href="/panel/pages" className="btn-primary">
+                  ویرایش صفحات سایت
+                </Link>
+              ) : null}
               <button type="button" onClick={onLogout} className="btn-primary">
                 خروج از حساب
               </button>

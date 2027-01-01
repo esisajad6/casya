@@ -419,6 +419,60 @@ export async function listPosts(): Promise<PostItem[]> {
   return (await res.json()) as PostItem[];
 }
 
+export type SitePageItem = {
+  id: number;
+  key: string;
+  title: string;
+  subtitle: string;
+  body: string;
+  image_url: string;
+  video_url: string;
+  audio_url: string;
+  file_url: string;
+  file_name: string;
+  seo_title: string;
+  seo_description: string;
+  updated_at?: string;
+};
+
+export async function listSitePages(): Promise<SitePageItem[]> {
+  const res = await fetch(`${API_BASE}/api/blog/site-pages/`, { credentials: "same-origin" });
+  if (!res.ok) throw new Error("خطا در دریافت صفحات سایت");
+  const data = (await res.json()) as unknown;
+  return Array.isArray(data)
+    ? (data as SitePageItem[])
+    : ((data as { results: SitePageItem[] }).results ?? []);
+}
+
+export async function getSitePage(key: string): Promise<SitePageItem> {
+  const res = await fetch(`${API_BASE}/api/blog/site-pages/${key}/`, {
+    credentials: "same-origin",
+  });
+  if (!res.ok) throw new Error("این صفحه هنوز در پنل محتوا مقداردهی نشده است");
+  return (await res.json()) as SitePageItem;
+}
+
+export async function upsertSitePage(
+  key: string,
+  input: Omit<SitePageItem, "id" | "key" | "updated_at">,
+): Promise<SitePageItem> {
+  const existing = await fetch(`${API_BASE}/api/blog/site-pages/${key}/`, {
+    credentials: "same-origin",
+  });
+  const method = existing.ok ? "PATCH" : "POST";
+  const path = existing.ok ? `/api/blog/site-pages/${key}/` : "/api/blog/site-pages/";
+  const res = await fetch(`${API_BASE}${path}`, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    credentials: "same-origin",
+    body: JSON.stringify({ ...input, key }),
+  });
+  if (res.status === 401) throw new AuthRequiredError();
+  const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  if (!res.ok) throw new Error(String(data?.detail ?? "خطا در ذخیره صفحه"));
+  return data as unknown as SitePageItem;
+}
+
 export type PostInput = {
   title: string;
   slug: string;
