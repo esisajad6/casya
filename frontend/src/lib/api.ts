@@ -202,7 +202,6 @@ export async function deleteCase(id: number): Promise<void> {
   }
 }
 
-
 export async function getCase(id: number): Promise<CaseItem> {
   const res = await fetch(`${API_BASE}/api/cases/${id}/`, {
     credentials: "same-origin",
@@ -247,9 +246,7 @@ function inferDocumentKind(file: File): string {
   return "file";
 }
 
-export async function listCaseDocuments(
-  caseId: number,
-): Promise<CaseDocumentItem[]> {
+export async function listCaseDocuments(caseId: number): Promise<CaseDocumentItem[]> {
   const res = await fetch(`${API_BASE}/api/cases/${caseId}/documents/`, {
     credentials: "same-origin",
   });
@@ -304,10 +301,7 @@ export async function updateCaseDocument(
   return data as unknown as CaseDocumentItem;
 }
 
-export async function deleteCaseDocument(
-  caseId: number,
-  id: number,
-): Promise<void> {
+export async function deleteCaseDocument(caseId: number, id: number): Promise<void> {
   const res = await fetch(`${API_BASE}/api/cases/${caseId}/documents/${id}/`, {
     method: "DELETE",
     credentials: "same-origin",

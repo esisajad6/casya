@@ -44,10 +44,7 @@ export default function CaseDetailPage() {
     setLoading(true);
     setError("");
     try {
-      const [caseData, docs] = await Promise.all([
-        getCase(caseId),
-        listCaseDocuments(caseId),
-      ]);
+      const [caseData, docs] = await Promise.all([getCase(caseId), listCaseDocuments(caseId)]);
       setCaseItem(caseData);
       setDocuments(docs);
     } catch (err) {
@@ -233,18 +230,12 @@ export default function CaseDetailPage() {
             <p className="rounded-card bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
           ) : null}
           {success ? (
-            <p className="rounded-card bg-green-50 px-3 py-2 text-sm text-green-700">
-              {success}
-            </p>
+            <p className="rounded-card bg-green-50 px-3 py-2 text-sm text-green-700">{success}</p>
           ) : null}
 
           <div className="flex gap-3">
             <button type="submit" className="btn-primary w-full" disabled={submitting}>
-              {submitting
-                ? "در حال ذخیره..."
-                : editingId
-                  ? "ذخیره ویرایش مدرک"
-                  : "ثبت مدرک"}
+              {submitting ? "در حال ذخیره..." : editingId ? "ذخیره ویرایش مدرک" : "ثبت مدرک"}
             </button>
             {editingId ? (
               <button type="button" className="btn-primary w-full" onClick={resetForm}>
@@ -258,9 +249,7 @@ export default function CaseDetailPage() {
       <div className="mt-8 space-y-4">
         {documents.length === 0 ? (
           <Card>
-            <p className="text-sm text-ink/70">
-              هنوز مدرک یا توضیحی برای این پرونده ثبت نشده است.
-            </p>
+            <p className="text-sm text-ink/70">هنوز مدرک یا توضیحی برای این پرونده ثبت نشده است.</p>
           </Card>
         ) : (
           documents.map((doc) => (
@@ -295,7 +284,12 @@ export default function CaseDetailPage() {
 
               {doc.file_url ? (
                 <p className="mt-3 text-xs text-ink/60">
-                  <a href={doc.file_url} target="_blank" rel="noreferrer" className="text-brand-900">
+                  <a
+                    href={doc.file_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-brand-900"
+                  >
                     مشاهده / دانلود فایل
                   </a>
                   {doc.original_name ? ` — ${doc.original_name}` : ""}
