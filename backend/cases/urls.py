@@ -1,6 +1,5 @@
+from django.urls import re_path
 from rest_framework.routers import DefaultRouter
-
-from django.urls import path, re_path
 
 from .views import CaseChatView, CaseDocumentViewSet, CaseViewSet
 

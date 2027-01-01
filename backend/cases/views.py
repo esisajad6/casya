@@ -3,10 +3,10 @@ import os
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import permissions, viewsets
-from rest_framework.response import Response
-from rest_framework.views import APIView
 from rest_framework.exceptions import ValidationError
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from .models import Case, CaseDocument, CaseMessage
 from .serializers import CaseDocumentSerializer, CaseMessageSerializer, CaseSerializer
@@ -129,6 +129,10 @@ class CaseChatView(APIView):
             raise ValidationError({"content": "متن پیام خالی است."})
         user_msg = CaseMessage.objects.create(case=case, user=request.user, role=CaseMessage.Role.USER, content=content)
         # پاسخ موقت ساختاری: بعداً با AI واقعی جایگزین می‌شود
-        reply = f"پیام شما درباره پرونده «{case.title}» ثبت شد. دستیار هوشمند به‌زودی پاسخ دقیق‌تری بر اساس مدارک این پرونده ارائه می‌کند."
+        reply = (
+            f"پیام شما درباره پرونده «{case.title}» ثبت شد. "
+            "دستیار هوشمند به‌زودی پاسخ دقیق‌تری بر اساس "
+            "مدارک این پرونده ارائه می‌کند."
+        )
         assistant_msg = CaseMessage.objects.create(case=case, user=request.user, role=CaseMessage.Role.ASSISTANT, content=reply)
         return Response({"user": CaseMessageSerializer(user_msg).data, "assistant": CaseMessageSerializer(assistant_msg).data}, status=201)
