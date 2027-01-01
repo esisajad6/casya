@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+
+import { fetchMe, logout, type AuthUser } from "@/lib/api";
 
 const links = [
   { href: "/", label: "خانه" },
@@ -15,6 +18,35 @@ const links = [
 
 export default function Header() {
   const [open, setOpen] = useState(false);
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
+  const router = useRouter();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const me = await fetchMe();
+        if (!cancelled) setUser(me);
+      } catch {
+        if (!cancelled) setUser(null);
+      } finally {
+        if (!cancelled) setAuthChecked(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [pathname]);
+
+  async function onLogout() {
+    await logout();
+    setUser(null);
+    setOpen(false);
+    router.push("/");
+    router.refresh();
+  }
 
   return (
     <header className="sticky top-0 z-40">
@@ -26,9 +58,34 @@ export default function Header() {
               info@kasia.ir
             </span>
           </div>
-          <Link href="/login" className="font-bold text-accent-400 hover:text-accent-500">
-            ورود / ثبت‌نام
-          </Link>
+
+          {user ? (
+            <div className="flex items-center gap-2">
+              <span className="hidden font-bold text-white/90 sm:inline">
+                {user.full_name || user.phone}
+              </span>
+              <Link
+                href="/my-cases"
+                className="inline-flex items-center rounded-full bg-white px-4 py-2 text-sm font-extrabold text-brand-900 hover:bg-brand-50"
+              >
+                پرونده‌های من
+              </Link>
+              <button
+                type="button"
+                onClick={onLogout}
+                className="inline-flex items-center rounded-full bg-accent-400 px-4 py-2 text-sm font-extrabold text-brand-900 hover:bg-accent-500"
+              >
+                خروج از حساب
+              </button>
+            </div>
+          ) : (
+            <Link
+              href="/login"
+              className="inline-flex items-center rounded-full bg-accent-400 px-5 py-2.5 text-sm font-extrabold text-brand-900 shadow hover:bg-accent-500"
+            >
+              ورود / ثبت‌نام
+            </Link>
+          )}
         </div>
       </div>
 
@@ -85,6 +142,32 @@ export default function Header() {
               >
                 مشاوره حقوقی
               </Link>
+              {user ? (
+                <>
+                  <Link
+                    href="/my-cases"
+                    onClick={() => setOpen(false)}
+                    className="rounded-xl px-3 py-3 hover:bg-brand-50"
+                  >
+                    پرونده‌های من
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={onLogout}
+                    className="rounded-xl px-3 py-3 text-right hover:bg-brand-50"
+                  >
+                    خروج از حساب
+                  </button>
+                </>
+              ) : authChecked ? (
+                <Link
+                  href="/login"
+                  onClick={() => setOpen(false)}
+                  className="btn-primary mt-2"
+                >
+                  ورود / ثبت‌نام
+                </Link>
+              ) : null}
             </div>
           </nav>
         ) : null}
