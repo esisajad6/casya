@@ -37,6 +37,9 @@ export default function MyCasesPage() {
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState("newest");
+  const [view, setView] = useState<"grid" | "list">("grid");
 
   function resetForm() {
     setEditingId(null);
@@ -145,6 +148,23 @@ export default function MyCasesPage() {
     );
   }
 
+  const filtered = items
+    .filter((item) => {
+      const q = query.trim();
+      if (!q) return true;
+      return [item.title, item.case_number, item.court, item.subject, item.lawyer_name]
+        .join(" ")
+        .includes(q);
+    })
+    .sort((a, b) => {
+      if (sort === "oldest")
+        return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+      if (sort === "updated")
+        return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime();
+      if (sort === "title") return a.title.localeCompare(b.title, "fa");
+      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+    });
+
   const field = (
     label: string,
     id: string,
@@ -169,7 +189,7 @@ export default function MyCasesPage() {
   );
 
   return (
-    <section className="mx-auto max-w-3xl px-4 py-16 md:px-8">
+    <section className="mx-auto max-w-6xl px-4 py-16 md:px-8">
       <SectionHeading
         title="پرونده‌های من"
         subtitle="پرونده‌های حقوقی خود را بسازید، ویرایش کنید یا حذف کنید."
@@ -177,40 +197,70 @@ export default function MyCasesPage() {
 
       <h2 className="mt-10 mb-4 text-lg font-bold">پرونده‌های شما</h2>
 
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <input
+          className="input-base flex-1 min-w-52"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="جستجو در پرونده‌ها..."
+        />
+        <select
+          className="input-base"
+          value={sort}
+          onChange={(e) => setSort(e.target.value)}
+          aria-label="مرتب‌سازی"
+        >
+          <option value="newest">جدیدترین</option>
+          <option value="oldest">قدیمی‌ترین</option>
+          <option value="updated">آخرین بروزرسانی</option>
+          <option value="title">عنوان</option>
+        </select>
+        <button
+          type="button"
+          className="btn-primary"
+          onClick={() => setView(view === "grid" ? "list" : "grid")}
+        >
+          {view === "grid" ? "نمای لیستی" : "نمای شبکه‌ای"}
+        </button>
+      </div>
+
       {items.length === 0 ? (
         <Card>
           <p className="text-sm text-ink/70">
             هنوز پرونده‌ای ندارید. اولین پرونده را از فرم پایین بسازید.
           </p>
         </Card>
+      ) : filtered.length === 0 ? (
+        <Card>
+          <p className="text-sm text-ink/70">پرونده‌ای مطابق جستجو پیدا نشد.</p>
+        </Card>
       ) : (
-        <div className="space-y-4">
-          {items.map((item) => (
+        <div className={view === "grid" ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-3" : "space-y-3"}>
+          {filtered.map((item) => (
             <Card key={item.id}>
-              <div className="flex items-center justify-between gap-3">
-                <Link href={`/my-cases/${item.id}`} className="font-semibold hover:text-brand-900">
-                  {item.title}
-                </Link>
-                <span className="rounded-full bg-brand-50 px-3 py-1 text-xs text-brand-900">
-                  {item.status_display}
-                </span>
-              </div>
-
-              <dl className="mt-3 space-y-1 text-sm text-ink/70">
-                {item.case_number ? <div>شماره پرونده: {item.case_number}</div> : null}
-                {item.court ? <div>مرجع رسیدگی: {item.court}</div> : null}
-                {item.subject ? <div>موضوع: {item.subject}</div> : null}
-                {item.lawyer_name ? <div>وکیل: {item.lawyer_name}</div> : null}
-                {item.description ? <p className="leading-7">{item.description}</p> : null}
-              </dl>
-
-              <p className="mt-3 text-xs text-ink/50">
-                آخرین بروزرسانی: {new Date(item.updated_at).toLocaleString("fa-IR")}
-              </p>
-
-              <div className="mt-4 flex gap-3">
+              <Link href={`/my-cases/${item.id}`} className="block hover:text-brand-900">
+                <div className="text-5xl" aria-hidden="true">
+                  📁
+                </div>
+                <div className="mt-3 flex items-start justify-between gap-2">
+                  <span className="font-semibold">{item.title}</span>
+                  <span className="rounded-full bg-brand-50 px-2 py-1 text-xs text-brand-900">
+                    {item.status_display}
+                  </span>
+                </div>
+                {item.subject ? <p className="mt-2 text-sm text-ink/70">{item.subject}</p> : null}
+                {item.case_number ? (
+                  <p className="mt-1 text-xs text-ink/60">شماره پرونده: {item.case_number}</p>
+                ) : null}
+                {item.court ? <p className="mt-1 text-xs text-ink/60">{item.court}</p> : null}
+                <p className="mt-3 text-xs text-ink/50">
+                  {item.documents_count ?? 0} مدرک •{" "}
+                  {new Date(item.updated_at).toLocaleDateString("fa-IR")}
+                </p>
+              </Link>
+              <div className="mt-4 flex gap-2">
                 <Link href={`/my-cases/${item.id}`} className="btn-primary">
-                  ورود به پرونده
+                  باز کردن
                 </Link>
                 <button type="button" className="btn-primary" onClick={() => onEdit(item)}>
                   ویرایش
