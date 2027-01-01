@@ -1,5 +1,6 @@
 import os
 
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import permissions, viewsets
@@ -55,20 +56,25 @@ def validate_upload(uploaded):
         "size_bytes": uploaded.size,
     }
 
-from django.db.models import Q
-
 
 def can_view_all_cases(user):
-    return bool(user and user.is_authenticated and (
-        user.is_staff or user.is_superuser
-        or getattr(user, "can_view_all_cases", False)
-        or getattr(user, "can_manage_users", False)
-        or getattr(user, "role", "") == "admin"
-    ))
+    return bool(
+        user
+        and user.is_authenticated
+        and (
+            user.is_staff
+            or user.is_superuser
+            or getattr(user, "can_view_all_cases", False)
+            or getattr(user, "can_manage_users", False)
+            or getattr(user, "role", "") == "admin"
+        )
+    )
 
 
 def is_lawyer(user):
-    return bool(user and user.is_authenticated and getattr(user, "role", "") == "lawyer")
+    return bool(
+        user and user.is_authenticated and getattr(user, "role", "") == "lawyer"
+    )
 
 
 def can_access_case(user, case):
@@ -82,7 +88,11 @@ def can_access_case(user, case):
 
 
 def accessible_cases(user):
-    qs = Case.objects.filter(deleted_at__isnull=True).prefetch_related("documents").select_related("user", "assigned_lawyer")
+    qs = (
+        Case.objects.filter(deleted_at__isnull=True)
+        .prefetch_related("documents")
+        .select_related("user", "assigned_lawyer")
+    )
     if can_view_all_cases(user):
         return qs
     if is_lawyer(user):
@@ -105,8 +115,11 @@ class CaseViewSet(viewsets.ModelViewSet):
         serializer.save(user=self.request.user)
 
     def perform_destroy(self, instance):
-        if instance.user_id != self.request.user.id and not can_view_all_cases(self.request.user):
+        if instance.user_id != self.request.user.id and not can_view_all_cases(
+            self.request.user
+        ):
             from rest_framework.exceptions import PermissionDenied
+
             raise PermissionDenied("فقط مالک پرونده یا مدیر می‌تواند پرونده را حذف کند.")
         instance.deleted_at = timezone.now()
         instance.save(update_fields=["deleted_at", "updated_at"])
@@ -160,6 +173,7 @@ class CaseChatView(APIView):
         case = self.get_case()
         if case.user_id != request.user.id:
             from rest_framework.exceptions import PermissionDenied
+
             raise PermissionDenied("چت پرونده فقط توسط مالک پرونده انجام می‌شود.")
         content = (request.data.get("content") or "").strip()
         if not content:

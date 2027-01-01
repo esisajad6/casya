@@ -4,35 +4,48 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('accounts', '0003_user_role'),
+        ("accounts", "0003_user_role"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='user',
-            name='can_manage_consultations',
-            field=models.BooleanField(default=False, verbose_name='مدیریت مشاوره\u200cها'),
+            model_name="user",
+            name="can_manage_consultations",
+            field=models.BooleanField(
+                default=False, verbose_name="مدیریت مشاوره\u200cها"
+            ),
         ),
         migrations.AddField(
-            model_name='user',
-            name='can_manage_users',
-            field=models.BooleanField(default=False, verbose_name='مدیریت کاربران'),
+            model_name="user",
+            name="can_manage_users",
+            field=models.BooleanField(default=False, verbose_name="مدیریت کاربران"),
         ),
         migrations.AddField(
-            model_name='user',
-            name='can_publish_content',
-            field=models.BooleanField(default=False, verbose_name='انتشار محتوا'),
+            model_name="user",
+            name="can_publish_content",
+            field=models.BooleanField(default=False, verbose_name="انتشار محتوا"),
         ),
         migrations.AddField(
-            model_name='user',
-            name='can_view_all_cases',
-            field=models.BooleanField(default=False, verbose_name='مشاهده همه پرونده\u200cها'),
+            model_name="user",
+            name="can_view_all_cases",
+            field=models.BooleanField(
+                default=False, verbose_name="مشاهده همه پرونده\u200cها"
+            ),
         ),
         migrations.AlterField(
-            model_name='user',
-            name='role',
-            field=models.CharField(choices=[('user', 'کاربر عادی'), ('admin', 'مدیر'), ('content_producer', 'تولیدکننده محتوا'), ('lawyer', 'وکیل')], default='user', max_length=20, verbose_name='نقش'),
+            model_name="user",
+            name="role",
+            field=models.CharField(
+                choices=[
+                    ("user", "کاربر عادی"),
+                    ("admin", "مدیر"),
+                    ("content_producer", "تولیدکننده محتوا"),
+                    ("lawyer", "وکیل"),
+                ],
+                default="user",
+                max_length=20,
+                verbose_name="نقش",
+            ),
         ),
     ]

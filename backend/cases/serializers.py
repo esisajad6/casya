@@ -10,7 +10,9 @@ class CaseSerializer(serializers.ModelSerializer):
 
     def get_assigned_lawyer_name(self, obj):
         u = getattr(obj, "assigned_lawyer", None)
-        return (getattr(u, "full_name", "") or getattr(u, "phone", "") or "") if u else ""
+        return (
+            (getattr(u, "full_name", "") or getattr(u, "phone", "") or "") if u else ""
+        )
 
     def get_assigned_lawyer_phone(self, obj):
         u = getattr(obj, "assigned_lawyer", None)
@@ -29,7 +31,11 @@ class CaseSerializer(serializers.ModelSerializer):
             "id",
             "title",
             "case_number",
-            "lawyer_name", "assigned_lawyer", "assigned_lawyer_name", "assigned_lawyer_phone", "owner_phone",
+            "lawyer_name",
+            "assigned_lawyer",
+            "assigned_lawyer_name",
+            "assigned_lawyer_phone",
+            "owner_phone",
             "court",
             "subject",
             "description",
@@ -42,7 +48,10 @@ class CaseSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
         read_only_fields = [
-            "id", "assigned_lawyer_name", "assigned_lawyer_phone", "owner_phone",
+            "id",
+            "assigned_lawyer_name",
+            "assigned_lawyer_phone",
+            "owner_phone",
             "documents_count",
             "is_deleted",
             "created_at",
@@ -52,7 +61,17 @@ class CaseSerializer(serializers.ModelSerializer):
     def get_read_only_fields(self, request=None):
         fields = list(super().get_read_only_fields())
         user = getattr(request, "user", None) if request else None
-        privileged = bool(user and user.is_authenticated and (user.is_staff or user.is_superuser or getattr(user, "can_view_all_cases", False) or getattr(user, "can_manage_users", False) or getattr(user, "role", "") == "admin"))
+        privileged = bool(
+            user
+            and user.is_authenticated
+            and (
+                user.is_staff
+                or user.is_superuser
+                or getattr(user, "can_view_all_cases", False)
+                or getattr(user, "can_manage_users", False)
+                or getattr(user, "role", "") == "admin"
+            )
+        )
         if not privileged:
             fields.append("assigned_lawyer")
         return fields

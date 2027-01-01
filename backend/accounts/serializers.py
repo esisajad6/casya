@@ -24,10 +24,19 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = [
-            "id", "phone", "full_name", "is_staff", "is_superuser", "role",
-            "is_active", "can_view_all_cases", "can_manage_consultations",
-            "can_manage_users", "can_publish_content",
-            "date_joined", "last_login",
+            "id",
+            "phone",
+            "full_name",
+            "is_staff",
+            "is_superuser",
+            "role",
+            "is_active",
+            "can_view_all_cases",
+            "can_manage_consultations",
+            "can_manage_users",
+            "can_publish_content",
+            "date_joined",
+            "last_login",
         ]
         read_only_fields = ["id", "phone", "date_joined", "last_login"]
 

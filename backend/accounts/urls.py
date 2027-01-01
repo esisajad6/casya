@@ -52,6 +52,12 @@ urlpatterns += [
 urlpatterns += [
     path("admin-users/", AdminUserListView.as_view(), name="admin-users"),
     path("admin-users", AdminUserListView.as_view(), name="admin-users-no-slash"),
-    path("admin-users/<int:pk>/", AdminUserDetailView.as_view(), name="admin-user-detail"),
-    path("admin-users/<int:pk>", AdminUserDetailView.as_view(), name="admin-user-detail-no-slash"),
+    path(
+        "admin-users/<int:pk>/", AdminUserDetailView.as_view(), name="admin-user-detail"
+    ),
+    path(
+        "admin-users/<int:pk>",
+        AdminUserDetailView.as_view(),
+        name="admin-user-detail-no-slash",
+    ),
 ]

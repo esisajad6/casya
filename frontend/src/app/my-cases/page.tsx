@@ -42,7 +42,9 @@ export default function MyCasesPage() {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("newest");
   const [view, setView] = useState<"grid" | "list">("grid");
-  const [unseenByCase, setUnseenByCase] = useState<Record<number, { count: number; latest: string }>>({});
+  const [unseenByCase, setUnseenByCase] = useState<
+    Record<number, { count: number; latest: string }>
+  >({});
 
   function resetForm() {
     setEditingId(null);

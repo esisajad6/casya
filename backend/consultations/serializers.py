@@ -16,7 +16,17 @@ class ConsultationRequestSerializer(serializers.ModelSerializer):
 
     def validate_case(self, value):
         request = self.context.get("request")
-        if request is None or request.user.is_staff or request.user.is_superuser or (getattr(request.user, "role", "") in ("admin","lawyer") or getattr(request.user,"can_manage_consultations",False) or getattr(request.user,"can_view_all_cases",False) or getattr(request.user,"can_manage_users",False)):
+        if (
+            request is None
+            or request.user.is_staff
+            or request.user.is_superuser
+            or (
+                getattr(request.user, "role", "") in ("admin", "lawyer")
+                or getattr(request.user, "can_manage_consultations", False)
+                or getattr(request.user, "can_view_all_cases", False)
+                or getattr(request.user, "can_manage_users", False)
+            )
+        ):
             return value
         if value is None:
             raise serializers.ValidationError(
@@ -59,7 +69,19 @@ class ConsultationRequestSerializer(serializers.ModelSerializer):
     def get_read_only_fields(self, request=None):
         fields = list(super().get_read_only_fields())
         user = getattr(request, "user", None)
-        if not (user and (user.is_staff or user.is_superuser or (getattr(user, "role", "") in ("admin","lawyer") or getattr(user,"can_manage_consultations",False) or getattr(user,"can_view_all_cases",False) or getattr(user,"can_manage_users",False)))):
+        if not (
+            user
+            and (
+                user.is_staff
+                or user.is_superuser
+                or (
+                    getattr(user, "role", "") in ("admin", "lawyer")
+                    or getattr(user, "can_manage_consultations", False)
+                    or getattr(user, "can_view_all_cases", False)
+                    or getattr(user, "can_manage_users", False)
+                )
+            )
+        ):
             fields += ["status", "receipt_status", "admin_note", "assigned_lawyer"]
         return fields
 

@@ -1,3 +1,5 @@
+from django.contrib.auth import get_user_model as _gum
+from rest_framework import generics as _generics
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -6,13 +8,13 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from .permissions import IsMainAdmin
 from .serializers import (
     PasswordResetConfirmSerializer,
     PasswordResetRequestSerializer,
     RegisterSerializer,
     UserSerializer,
 )
-from .permissions import IsMainAdmin
 from .tasks import send_password_reset_code_task
 
 
@@ -241,11 +243,6 @@ class PasswordResetConfirmView(APIView):
         ):
             BlacklistedToken.objects.get_or_create(token=outstanding)
         return Response({"detail": "رمز عبور با موفقیت تغییر کرد."})
-
-
-from django.contrib.auth import get_user_model as _gum
-
-from rest_framework import generics as _generics
 
 
 class AdminUserListView(_generics.ListAPIView):

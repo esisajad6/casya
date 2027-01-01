@@ -470,10 +470,13 @@ export async function listAdminUsers(params?: { q?: string; role?: string }): Pr
   if (params?.q) qs.set("q", params.q);
   if (params?.role) qs.set("role", params.role);
   const suffix = qs.toString() ? `?${qs}` : "";
-  const res = await fetch(`${API_BASE}/api/auth/admin-users/${suffix}`, { credentials: "same-origin" });
+  const res = await fetch(`${API_BASE}/api/auth/admin-users/${suffix}`, {
+    credentials: "same-origin",
+  });
   if (res.status === 401) throw new AuthRequiredError();
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data?.detail ?? "دسترسی ندارید؛ فقط ادمین اصلی به لیست کاربران دسترسی دارد.");
+  if (!res.ok)
+    throw new Error(data?.detail ?? "دسترسی ندارید؛ فقط ادمین اصلی به لیست کاربران دسترسی دارد.");
   return data as AuthUser[];
 }
 

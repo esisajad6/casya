@@ -6,36 +6,57 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('consultations', '0002_consultationrequest_case'),
+        ("consultations", "0002_consultationrequest_case"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='consultationrequest',
-            name='admin_note',
-            field=models.TextField(blank=True, default='', verbose_name='یادداشت مدیر'),
+            model_name="consultationrequest",
+            name="admin_note",
+            field=models.TextField(blank=True, default="", verbose_name="یادداشت مدیر"),
         ),
         migrations.AddField(
-            model_name='consultationrequest',
-            name='assigned_lawyer',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='assigned_consultations', to=settings.AUTH_USER_MODEL, verbose_name='وکیل تخصیص\u200cیافته'),
+            model_name="consultationrequest",
+            name="assigned_lawyer",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.SET_NULL,
+                related_name="assigned_consultations",
+                to=settings.AUTH_USER_MODEL,
+                verbose_name="وکیل تخصیص\u200cیافته",
+            ),
         ),
         migrations.AddField(
-            model_name='consultationrequest',
-            name='is_urgent',
-            field=models.BooleanField(default=False, verbose_name='عجله دارم'),
+            model_name="consultationrequest",
+            name="is_urgent",
+            field=models.BooleanField(default=False, verbose_name="عجله دارم"),
         ),
         migrations.AddField(
-            model_name='consultationrequest',
-            name='receipt',
-            field=models.FileField(blank=True, null=True, upload_to='consultation-receipts/%Y/%m/', verbose_name='عکس فیش واریزی'),
+            model_name="consultationrequest",
+            name="receipt",
+            field=models.FileField(
+                blank=True,
+                null=True,
+                upload_to="consultation-receipts/%Y/%m/",
+                verbose_name="عکس فیش واریزی",
+            ),
         ),
         migrations.AddField(
-            model_name='consultationrequest',
-            name='receipt_status',
-            field=models.CharField(choices=[('not_required', 'بدون رسید'), ('pending', 'در انتظار بررسی فیش'), ('approved', 'فیش تأیید شده'), ('rejected', 'فیش رد شده')], default='not_required', max_length=20, verbose_name='وضعیت فیش'),
+            model_name="consultationrequest",
+            name="receipt_status",
+            field=models.CharField(
+                choices=[
+                    ("not_required", "بدون رسید"),
+                    ("pending", "در انتظار بررسی فیش"),
+                    ("approved", "فیش تأیید شده"),
+                    ("rejected", "فیش رد شده"),
+                ],
+                default="not_required",
+                max_length=20,
+                verbose_name="وضعیت فیش",
+            ),
         ),
     ]
