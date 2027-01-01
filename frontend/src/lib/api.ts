@@ -382,3 +382,43 @@ export async function getPostBySlug(slug: string): Promise<PostItem> {
   if (!res.ok) throw new Error("مقاله یافت نشد");
   return (await res.json()) as PostItem;
 }
+
+export type CaseMessageItem = {
+  id: number;
+  role: "user" | "assistant";
+  content: string;
+  created_at: string;
+};
+
+export type CaseMessagePair = {
+  user: CaseMessageItem;
+  assistant: CaseMessageItem;
+};
+
+export async function listCaseMessages(caseId: number): Promise<CaseMessageItem[]> {
+  const res = await fetch(`${API_BASE}/api/cases/${caseId}/chat/`, {
+    credentials: "same-origin",
+  });
+  if (res.status === 401) throw new AuthRequiredError();
+  const data = (await parseJson(res)) as Record<string, unknown>;
+  if (!res.ok) throw new Error(String(data?.detail ?? "خطا در دریافت گفت‌وگو"));
+  return data as unknown as CaseMessageItem[];
+}
+
+export async function sendCaseMessage(caseId: number, content: string): Promise<CaseMessagePair> {
+  const res = await fetch(`${API_BASE}/api/cases/${caseId}/chat/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "same-origin",
+    body: JSON.stringify({ content }),
+  });
+  if (res.status === 401) throw new AuthRequiredError();
+  const data = (await parseJson(res)) as Record<string, unknown>;
+  if (!res.ok) {
+    const detail = Array.isArray(data?.content)
+      ? String(data.content[0])
+      : String(data?.detail ?? "خطا در ارسال پیام");
+    throw new Error(detail);
+  }
+  return data as unknown as CaseMessagePair;
+}

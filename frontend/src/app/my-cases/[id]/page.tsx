@@ -12,8 +12,11 @@ import {
   listConsultations,
   getCase,
   listCaseDocuments,
+  listCaseMessages,
+  sendCaseMessage,
   updateCaseDocument,
   type CaseDocumentItem,
+  type CaseMessageItem,
   type CaseItem,
   type ConsultationRequest,
 } from "@/lib/api";
@@ -49,19 +52,25 @@ export default function CaseDetailPage() {
   const [consultError, setConsultError] = useState("");
   const [consultSuccess, setConsultSuccess] = useState("");
   const [consultSubmitting, setConsultSubmitting] = useState(false);
+  const [messages, setMessages] = useState<CaseMessageItem[]>([]);
+  const [chatDraft, setChatDraft] = useState("");
+  const [chatError, setChatError] = useState("");
+  const [chatSubmitting, setChatSubmitting] = useState(false);
 
   async function load() {
     setLoading(true);
     setError("");
     try {
-      const [caseData, docs, consults] = await Promise.all([
+      const [caseData, docs, consults, msgs] = await Promise.all([
         getCase(caseId),
         listCaseDocuments(caseId),
         listConsultations(caseId),
+        listCaseMessages(caseId),
       ]);
       setCaseItem(caseData);
       setDocuments(docs);
       setConsultations(consults);
+      setMessages(msgs);
     } catch (err) {
       if (err instanceof AuthRequiredError) {
         router.push("/login");
@@ -176,6 +185,27 @@ export default function CaseDetailPage() {
     }
   }
 
+  async function onChatSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const content = chatDraft.trim();
+    if (!content || chatSubmitting) return;
+    setChatError("");
+    setChatSubmitting(true);
+    try {
+      const pair = await sendCaseMessage(caseId, content);
+      setMessages((prev) => [...prev, pair.user, pair.assistant]);
+      setChatDraft("");
+    } catch (err) {
+      if (err instanceof AuthRequiredError) {
+        router.push("/login");
+        return;
+      }
+      setChatError(err instanceof Error ? err.message : "خطا در ارسال پیام");
+    } finally {
+      setChatSubmitting(false);
+    }
+  }
+
   if (loading) {
     return (
       <section className="mx-auto flex max-w-4xl justify-center px-4 py-16">
@@ -216,6 +246,51 @@ export default function CaseDetailPage() {
             آخرین بروزرسانی: {new Date(caseItem.updated_at).toLocaleString("fa-IR")}
           </p>
         </dl>
+      </Card>
+
+      <Card className="mt-6">
+        <h2 className="text-lg font-bold">گفت‌وگو با دستیار پرونده</h2>
+        <p className="mt-1 text-sm text-ink/60">
+          درباره این پرونده سؤال بپرسید؛ گفت‌وگو فقط برای شما ذخیره می‌شود.
+        </p>
+        <div className="mt-4 space-y-3">
+          {messages.length === 0 ? (
+            <p className="text-sm text-ink/50">هنوز پیامی ثبت نشده است.</p>
+          ) : (
+            messages.map((m) => (
+              <div
+                key={m.id}
+                className={
+                  m.role === "user"
+                    ? "mr-auto max-w-[85%] rounded-2xl bg-brand-50 p-3 text-sm leading-7"
+                    : "ml-auto max-w-[85%] rounded-2xl bg-ink/5 p-3 text-sm leading-7"
+                }
+              >
+                <p>{m.content}</p>
+                <p className="mt-1 text-xs text-ink/40">
+                  {new Date(m.created_at).toLocaleString("fa-IR")}
+                </p>
+              </div>
+            ))
+          )}
+        </div>
+        {chatError ? <p className="mt-3 text-sm text-red-700">{chatError}</p> : null}
+        <form onSubmit={onChatSubmit} className="mt-4 flex gap-2">
+          <input
+            value={chatDraft}
+            onChange={(e) => setChatDraft(e.target.value)}
+            placeholder="پیام خود را بنویسید…"
+            className="input flex-1"
+            disabled={chatSubmitting}
+          />
+          <button
+            type="submit"
+            className="btn-primary"
+            disabled={chatSubmitting || !chatDraft.trim()}
+          >
+            {chatSubmitting ? "در حال ارسال…" : "ارسال"}
+          </button>
+        </form>
       </Card>
 
       <h2 className="mt-10 mb-4 text-lg font-bold">درخواست مشاوره برای این پرونده</h2>

@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Case, CaseDocument
+from .models import Case, CaseDocument, CaseMessage
 
 
 class CaseSerializer(serializers.ModelSerializer):
@@ -92,3 +92,10 @@ class CaseDocumentSerializer(serializers.ModelSerializer):
                 "برای ساخت مدرک، حداقل متن توضیحات یا فایل لازم است."
             )
         return attrs
+
+
+class CaseMessageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CaseMessage
+        fields = ["id", "role", "content", "created_at"]
+        read_only_fields = ["id", "created_at"]

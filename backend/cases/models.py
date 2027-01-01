@@ -108,3 +108,23 @@ class CaseDocument(models.Model):
     @property
     def is_deleted(self):
         return self.deleted_at is not None
+
+
+class CaseMessage(models.Model):
+    class Role(models.TextChoices):
+        USER = "user", "کاربر"
+        ASSISTANT = "assistant", "دستیار"
+
+    case = models.ForeignKey(Case, on_delete=models.CASCADE, related_name="messages", verbose_name="پرونده")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="case_messages", verbose_name="کاربر")
+    role = models.CharField("نقش", max_length=20, choices=Role.choices)
+    content = models.TextField("متن پیام")
+    created_at = models.DateTimeField("زمان ثبت", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "پیام پرونده"
+        verbose_name_plural = "پیام‌های پرونده"
+        ordering = ["created_at"]
+
+    def __str__(self):
+        return f"{self.role}: {self.content[:50]}"

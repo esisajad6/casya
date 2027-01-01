@@ -3,11 +3,13 @@ import os
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import permissions, viewsets
+from rest_framework.response import Response
+from rest_framework.views import APIView
 from rest_framework.exceptions import ValidationError
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 
-from .models import Case, CaseDocument
-from .serializers import CaseDocumentSerializer, CaseSerializer
+from .models import Case, CaseDocument, CaseMessage
+from .serializers import CaseDocumentSerializer, CaseMessageSerializer, CaseSerializer
 
 ALLOWED_EXTENSIONS = {
     "pdf",
@@ -107,3 +109,26 @@ class CaseDocumentViewSet(viewsets.ModelViewSet):
     def perform_destroy(self, instance):
         instance.deleted_at = timezone.now()
         instance.save(update_fields=["deleted_at", "updated_at"])
+
+
+class CaseChatView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_case(self):
+        return get_object_or_404(Case, id=self.kwargs["case_id"], user=self.request.user, deleted_at__isnull=True)
+
+    def get(self, request, case_id):
+        case = self.get_case()
+        msgs = CaseMessage.objects.filter(case=case, user=request.user)
+        return Response(CaseMessageSerializer(msgs, many=True).data)
+
+    def post(self, request, case_id):
+        case = self.get_case()
+        content = (request.data.get("content") or "").strip()
+        if not content:
+            raise ValidationError({"content": "متن پیام خالی است."})
+        user_msg = CaseMessage.objects.create(case=case, user=request.user, role=CaseMessage.Role.USER, content=content)
+        # پاسخ موقت ساختاری: بعداً با AI واقعی جایگزین می‌شود
+        reply = f"پیام شما درباره پرونده «{case.title}» ثبت شد. دستیار هوشمند به‌زودی پاسخ دقیق‌تری بر اساس مدارک این پرونده ارائه می‌کند."
+        assistant_msg = CaseMessage.objects.create(case=case, user=request.user, role=CaseMessage.Role.ASSISTANT, content=reply)
+        return Response({"user": CaseMessageSerializer(user_msg).data, "assistant": CaseMessageSerializer(assistant_msg).data}, status=201)
